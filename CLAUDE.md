@@ -12,7 +12,8 @@ e leitor. C# / .NET 10, Avalonia, offline.
 - Antes de programar, mostre plano e telas e espere o "ok".
 - Entregue em fases. Ao fim de cada uma, abra o app, diga o que testar e espere aprovação.
 - Teste antes de mostrar e diga claramente o que não conseguiu testar.
-- Commits pequenos.
+- Commits pequenos, **sem** linha `Co-Authored-By` nem qualquer atribuição a IA.
+- Em 31/12/2026 o dono pediu trabalho independente: seguir as fases até algo depender dele.
 
 ## Regras que não mudam
 - Nunca versionar PDFs, EPUBs ou capas de livros. Testes usam PDFs sintéticos gerados pelo próprio código.
