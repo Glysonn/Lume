@@ -32,8 +32,10 @@ Não pode parecer gerado por IA. Siga `docs/design.md` à risca.
 ## Situação (31/12/2026)
 - Design e logo (opção A, "Marcador") aprovados.
 - Fases 1 a 4 programadas e testadas no Windows. Falta o retorno do dono.
-- Próximo: fase 5 (instaladores). Antes, avisar sobre minutos do Actions e app sem assinatura, e esperar o "ok".
-- Pendências que dependem do dono: testar com PDFs reais, testar no Mac, instalar Java para o `epubcheck`,
+- Fase 5: só Windows, gerado localmente com `build/instalador-windows.ps1` (Velopack, sem GitHub Actions). O dono deixou o Mac para depois.
+- Conversão ajustada com um PDF real do dono: defeito repetido no livro todo é corrigido e listado com "Desfazer"; o que é isolado vira sugestão.
+- Nunca colocar texto dos livros do dono em testes ou comentários.
+- Pendências que dependem do dono: testar com mais PDFs, testar no Mac, instalar Java para o `epubcheck`,
   enviar o protótipo `src/app.html` (nunca esteve no repositório).
 
 ## Comandos

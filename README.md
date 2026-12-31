@@ -9,7 +9,22 @@ internet e nenhum arquivo sai do computador.
 ## Situação
 
 Primeira versão das fases 1 a 4, testada no **Windows** com PDFs de teste.
-Ainda não há instalador (fase 5) e o app não foi testado no Mac.
+Há instalador para Windows (fase 5). O do Mac ficou para depois e o app ainda não foi testado nele.
+
+## Instalar no Windows
+
+Gere o instalador no seu computador (não usa o GitHub Actions):
+
+```
+powershell -ExecutionPolicy Bypass -File build\instalador-windows.ps1
+```
+
+O arquivo sai em `dist\instalador\LumeApp-win-Setup.exe`. Ele leva o .NET junto, instala só para
+o seu usuário e cria atalho na área de trabalho. Para remover: Configurações → Aplicativos → Lume.
+Os projetos ficam em `%LOCALAPPDATA%\Lume` e não são apagados na desinstalação.
+
+Como o instalador não é assinado, em outro computador o Windows pode mostrar "O Windows protegeu o
+computador": clique em Mais informações → Executar assim mesmo.
 
 ## Rodar
 
@@ -34,7 +49,9 @@ dotnet test
    do livro e clique em Converter. PDF com senha pede a senha.
 2. **Organizar**: clique num bloco para editar. Arraste pelo nome do tipo ("Parágrafo") para mover.
    `**negrito**`, `*itálico*` e `[^1]` (chamada de nota) aparecem ao editar.
-3. **Sugestões de revisão**: no canto inferior esquerdo. Nada muda sem você aceitar.
+3. **Sugestões de revisão**: no canto inferior esquerdo. O que é duvidoso só muda se você aceitar.
+   Defeitos que se repetem no livro todo (falas sem travessão, palavras partidas) já vêm
+   corrigidos, listados ali, cada um com **Desfazer**.
 4. **Estilo**: capa, dados do livro e aparência do texto.
 5. **Exportar**: Salvar como. O livro é conferido depois de salvo.
 
@@ -60,7 +77,7 @@ só a capa e os dados (neste caso o texto não muda e o padrão é salvar uma c�
 | `tests/Lume.Tests` | Testes (xUnit) |
 
 Pacotes: Avalonia, Avalonia.Controls.WebView, CommunityToolkit.Mvvm, PDFtoImage (MIT) e
-PdfPig (Apache-2.0).
+PdfPig (Apache-2.0); o instalador usa Velopack (MIT).
 
 ## Documentos
 

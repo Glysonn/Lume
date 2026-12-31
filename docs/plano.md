@@ -1,6 +1,6 @@
 # Plano das fases
 
-**Fases 1 a 4 programadas (31/12/2026), aguardando o teste do dono. Fase 5 não iniciada.**
+**Fases 1 a 4 programadas e instalador do Windows pronto (31/12/2026). Instalador do Mac adiado.**
 
 Solução: `Lume.Core` (conversão, EPUB, metadados, sem interface), `Lume.App` (Avalonia)
 e `Lume.Tests` (xUnit).
