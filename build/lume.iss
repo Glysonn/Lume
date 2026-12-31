@@ -71,7 +71,7 @@ begin
 #endif
 end;
 
-// os livros e ajustes só são apagados se a pessoa pedir; o padrão é manter
+// os dados do app só são apagados se a pessoa pedir; a biblioteca, em Documentos, nunca
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Data: String;
@@ -80,6 +80,7 @@ begin
   if (CurUninstallStep = usPostUninstall) and DirExists(Data) then
     if SuppressibleMsgBox('Apagar também os seus dados do Lume?' + #13#10 + #13#10 +
         'Isso inclui os projetos, os marcadores, os ajustes e as cópias de segurança guardadas em ' + Data + '.' + #13#10 +
+        'A sua biblioteca, em Documentos\Biblioteca Lume, fica.' + #13#10 +
         'Os seus arquivos PDF e EPUB não são tocados. Não dá para desfazer.',
         mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
       DelTree(Data, True, True, True);
