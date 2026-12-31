@@ -117,7 +117,7 @@ public sealed class BookLibrary(string folder, Action<string>? trash = null)
     }
 
     public static bool SamePath(string? a, string? b) =>
-        a is not null && b is not null && string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
+        !string.IsNullOrEmpty(a) && !string.IsNullOrEmpty(b) && string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>O caminho fica dentro da biblioteca? Ali ninguém salva por fora.</summary>
     public bool Contains(string path) =>

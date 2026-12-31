@@ -53,10 +53,12 @@
                   <Button Classes="capa" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Title}" Margin="0,0,0,10">
                     <Border Width="150" Height="222" BoxShadow="0 2 8 0 #40000000" Background="{DynamicResource Lateral}">
                       <Panel>
-                        <Border IsVisible="{Binding HasNoCover}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" Padding="14">
+                        <Border IsVisible="{Binding HasNoCover}" Padding="14">
                           <TextBlock Text="{Binding Title}" FontFamily="{StaticResource Livro}" FontSize="16" TextWrapping="Wrap" TextAlignment="Center" MaxLines="7" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+                        <!-- o fio separa do fundo uma capa branca ou quase preta -->
+                        <Border BorderBrush="{DynamicResource Linha}" BorderThickness="1" />
                       </Panel>
                     </Border>
                   </Button>
