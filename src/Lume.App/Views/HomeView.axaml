@@ -1,4 +1,19 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.HomeView" x:DataType="vm:HomeViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.capa">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Button.capa /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.opcoes">
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Padding" Value="4,1" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </UserControl.Styles>
   <Grid ColumnDefinitions="260,*">
     <Border Background="{DynamicResource Lateral}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,1,0" Padding="20">
       <DockPanel>
@@ -8,34 +23,58 @@
             <v:Logo Width="26" Height="26" />
             <TextBlock Text="Lume" FontFamily="{StaticResource Livro}" FontSize="20" FontWeight="SemiBold" />
           </StackPanel>
-          <Button Classes="primario grande" HorizontalAlignment="Stretch" Content="Converter um PDF…" Command="{Binding Main.ConvertPdfCommand}" />
-          <Button Classes="grande" HorizontalAlignment="Stretch" Content="Abrir EPUB ou projeto…" Command="{Binding Main.OpenOtherCommand}" />
+          <Button Classes="primario grande" HorizontalAlignment="Stretch" Content="Converter PDF…" Command="{Binding Main.ConvertPdfCommand}" />
+          <Button Classes="grande" HorizontalAlignment="Stretch" Content="Adicionar EPUB…" Command="{Binding Main.AddEpubCommand}" />
           <TextBlock Classes="suave" TextWrapping="Wrap" Text="Ou arraste o arquivo para a janela." />
         </StackPanel>
       </DockPanel>
     </Border>
-    <DockPanel Grid.Column="1" Margin="32,24">
-      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,240" Margin="0,0,0,18">
-        <TextBlock Classes="titulo" Text="Livros recentes" VerticalAlignment="Center" />
-        <TextBox Grid.Column="1" Text="{Binding Search}" PlaceholderText="Buscar" />
+    <DockPanel Grid.Column="1">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,240,170" ColumnSpacing="8" Margin="32,24,32,20">
+        <TextBlock Classes="titulo" Text="Meus livros" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Text="{Binding Search}" PlaceholderText="Buscar por título ou autor" />
+        <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Orders}" SelectedIndex="{Binding Order}" />
       </Grid>
       <Panel>
-        <TextBlock Classes="suave" IsVisible="{Binding IsEmpty}" Text="Nenhum livro por aqui ainda. Comece convertendo um PDF." />
+        <TextBlock Classes="suave" Margin="32,0" VerticalAlignment="Top" TextWrapping="Wrap" Text="{Binding EmptyText}" />
         <ScrollViewer>
-          <ItemsControl ItemsSource="{Binding Recent}">
+          <ItemsControl ItemsSource="{Binding Books}" Margin="32,0,4,0">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:RecentRow">
-                <Border BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1">
-                  <Button Classes="plano" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,12"
-                          Command="{Binding $parent[v:HomeView].((vm:HomeViewModel)DataContext).OpenRecentCommand}" CommandParameter="{Binding}">
-                    <Grid ColumnDefinitions="2*,1.2*,*,140" ColumnSpacing="16">
-                      <TextBlock Text="{Binding Title}" FontFamily="{StaticResource Livro}" FontSize="15" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{Binding Authors}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="2" Classes="suave" Text="{Binding Status}" />
-                      <TextBlock Grid.Column="3" Classes="suave" Text="{Binding Changed}" />
-                    </Grid>
+              <DataTemplate x:DataType="vm:ShelfItem">
+                <StackPanel Width="150" Margin="0,0,28,26" Background="Transparent" VerticalAlignment="Top">
+                  <StackPanel.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="Abrir" Command="{Binding OpenCommand}" />
+                      <MenuItem Header="Mostrar a cópia na pasta" Command="{Binding RevealCommand}" />
+                      <MenuItem Header="Remover da biblioteca…" Command="{Binding RemoveCommand}" />
+                    </ContextMenu>
+                  </StackPanel.ContextMenu>
+                  <Button Classes="capa" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Title}" Margin="0,0,0,10">
+                    <Border Width="150" Height="222" BoxShadow="0 2 8 0 #40000000" Background="{DynamicResource Lateral}">
+                      <Panel>
+                        <Border IsVisible="{Binding HasNoCover}" BorderBrush="{DynamicResource Linha}" BorderThickness="1" Padding="14">
+                          <TextBlock Text="{Binding Title}" FontFamily="{StaticResource Livro}" FontSize="16" TextWrapping="Wrap" TextAlignment="Center" MaxLines="7" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+                      </Panel>
+                    </Border>
                   </Button>
-                </Border>
+                  <TextBlock Text="{Binding Title}" FontFamily="{StaticResource Livro}" FontSize="14" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                  <TextBlock Classes="suave" FontSize="12" Text="{Binding Authors}" TextTrimming="CharacterEllipsis" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="suave" FontSize="12" Text="{Binding Progress}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="plano opcoes" Content="Opções">
+                      <Button.Flyout>
+                        <MenuFlyout>
+                          <MenuItem Header="Abrir" Command="{Binding OpenCommand}" />
+                          <MenuItem Header="Mostrar a cópia na pasta" Command="{Binding RevealCommand}" />
+                          <MenuItem Header="Remover da biblioteca…" Command="{Binding RemoveCommand}" />
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </Grid>
+                </StackPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>

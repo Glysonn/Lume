@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Lume.App.Services;
 using Lume.Core.Epub;
+using Lume.Core.Library;
 using Lume.Core.Model;
 using Lume.Core.Projects;
 using Lume.Core.Reading;
@@ -30,8 +31,8 @@ public sealed partial class ExportViewModel : ObservableObject
         _gmailAddress = settings.GmailAddress ?? "";
         _hasPassword = Secrets.Unprotect(settings.GmailSecret) is not null;
 
-        // já salvo, ou um EPUB sem mudanças: dá para mandar esse arquivo
-        var ready = main.LastSavedPath ?? (main.ProjectPath is null ? main.EpubSource : null);
+        // já salvo, ou um EPUB sem mudanças: dá para mandar o arquivo de onde veio, se ainda for o mesmo
+        var ready = main.LastSavedPath ?? (main.ProjectPath is null && Unchanged(CameFrom) ? CameFrom : null);
         if (ready is not null && File.Exists(ready))
         {
             _savedPath = ready;
@@ -46,6 +47,30 @@ public sealed partial class ExportViewModel : ObservableObject
     public string FileSummary { get; }
     public bool IsEpub => _main.EpubSource is not null;
     public bool IsNewBook => !IsEpub;
+    /// <summary>O EPUB de onde o livro veio, se ainda existir. Só nele dá para salvar por cima.</summary>
+    private string? CameFrom
+    {
+        get
+        {
+            var path = _main.Current is { } book ? book.Info.SourcePath : _main.EpubSource;
+            return IsEpub && path is not null && path.EndsWith(".epub", StringComparison.OrdinalIgnoreCase) && File.Exists(path) ? path : null;
+        }
+    }
+    public bool CanOverwrite => CameFrom is not null;
+
+    /// <summary>O arquivo de fora ainda é o que o Lume conhece?</summary>
+    private bool Unchanged(string? path)
+    {
+        if (path is null) return false;
+        if (_main.Current is not { } book) return true;
+        try
+        {
+            var hash = BookLibrary.Hash(path);
+            var info = _main.Library.List().FirstOrDefault(b => b.Folder == book.Folder)?.Info ?? book.Info;
+            return info.Hash == hash || info.OtherHashes.Contains(hash);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
     public bool IsKindle { get; }
     public bool IsSave => !IsKindle;
     public bool NeedsSave => SavedPath is null;
@@ -67,7 +92,7 @@ public sealed partial class ExportViewModel : ObservableObject
         var name = string.Concat(Title.Split(Path.GetInvalidFileNameChars())).Trim();
         if (name.Length == 0) name = "livro";
         // editando um EPUB pronto, o padrão é salvar uma cópia
-        if (source is not null) name = Path.GetFileNameWithoutExtension(source) + " - cópia";
+        if (source is not null) name = (CameFrom is { } from ? Path.GetFileNameWithoutExtension(from) : name) + " - cópia";
         var settings = _main.Store.LoadSettings();
         if (await _main.Dialogs.SaveEpub(name + ".epub", settings.LastExportFolder) is not { } path) return;
         await Save(source, path);
@@ -76,22 +101,31 @@ public sealed partial class ExportViewModel : ObservableObject
     [RelayCommand]
     private async Task Overwrite()
     {
-        if (_main.EpubSource is { } source) await Save(source, source);
+        if (_main.EpubSource is { } source && CameFrom is { } target) await Save(source, target);
     }
 
     private async Task Save(string? source, string path)
     {
         try
         {
-            var overwrite = source is not null && string.Equals(Path.GetFullPath(source), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase);
-            if (source is not null && !await Confirm(source, overwrite)) return;
+            if (_main.Library.Contains(path))
+            {
+                Result = "Não foi possível salvar.";
+                Detail = "Essa pasta é da biblioteca do Lume. Escolha outra.";
+                return;
+            }
+            var cameFrom = CameFrom;
+            var overwrite = cameFrom is not null && BookLibrary.SamePath(cameFrom, path);
+            if (source is not null && !await Confirm(source, cameFrom, overwrite)) return;
             Result = "Salvando…";
             string? backup = null;
             var backups = Path.Combine(_main.Store.Folder, "originais");
             await Task.Run(() =>
             {
                 if (source is null) EpubWriter.Write(_book, path);
-                else backup = EpubSave.Save(_book, source, path, backups);
+                else backup = EpubSave.Save(_book, source, path, backups, cameFrom);
+                // o arquivo salvo por cima continua sendo o mesmo livro da biblioteca
+                if (overwrite && _main.Current is { } entry) _main.Library.SameBookAs(entry, path);
             });
             var problems = await Task.Run(() => EpubValidator.Validate(path));
             Result = problems.Count == 0 ? "Nenhum erro encontrado." : $"Salvo, mas há {problems.Count} problema(s).";
@@ -112,7 +146,7 @@ public sealed partial class ExportViewModel : ObservableObject
         }
     }
 
-    private async Task<bool> Confirm(string source, bool overwrite)
+    private async Task<bool> Confirm(string source, string? cameFrom, bool overwrite)
     {
         var changed = await Task.Run(() => EpubSave.TextChanged(_book, source));
         if (!changed && !overwrite) return true;
@@ -120,6 +154,7 @@ public sealed partial class ExportViewModel : ObservableObject
             ? "Você mudou o texto ou o estilo, então o Lume vai remontar o livro. Estilos e fontes do arquivo original podem se perder."
               + (_book.ImportWarnings.Count > 0 ? "\n\nTambém não é possível manter:\n• " + string.Join("\n• ", _book.ImportWarnings) : "")
             : "Só a capa e os dados mudam; o texto e a aparência ficam como estão.";
+        if (overwrite && !Unchanged(cameFrom)) message += "\n\nO arquivo mudou desde que entrou na biblioteca. O que foi mudado nele por fora não vem junto.";
         if (overwrite) message += "\n\nAntes de gravar por cima, o Lume guarda uma cópia do original.";
         return await _main.Dialogs.Ask(overwrite ? "Salvar por cima do original" : "Salvar uma cópia", message, "Cancelar", "Salvar") == 1;
     }

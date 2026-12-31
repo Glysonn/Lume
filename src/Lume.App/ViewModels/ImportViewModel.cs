@@ -98,11 +98,13 @@ public sealed partial class ImportViewModel(MainViewModel main, string path) : O
             if (excluded.Contains(1)) book.CoverImageId = null;
             if (book.CoverImageId is null && await Pdf.RenderPng(path, Pages.FirstOrDefault(p => p.Included)?.Number ?? 1, 150, password) is { } cover)
                 book.CoverImageId = book.AddImage(cover, "image/png");
+            _cancel.Token.ThrowIfCancellationRequested();
             if (result.Lost.Count > 0)
                 await main.Dialogs.Ask("Confira o texto", $"{result.Lost.Count} trecho(s) do PDF não apareceram no livro:\n\n" + string.Join("\n", result.Lost.Take(12)), "Entendi");
-            main.Start(book, main.Store.NewProjectPath());
+            await main.AddBook(book, path, null);
         }
-        catch (OperationCanceledException) { main.GoHomeCommand.Execute(null); }
+        // se outro arquivo já tomou a tela, não há para onde voltar
+        catch (OperationCanceledException) { if (main.Page == this) main.GoHomeCommand.Execute(null); }
         catch (Exception ex) when (ex is NoTextException or PdfPasswordRequiredException or IOException or InvalidDataException)
         {
             IsConverting = false;
@@ -115,11 +117,18 @@ public sealed partial class ImportViewModel(MainViewModel main, string path) : O
         }
     }
 
+    /// <summary>Para o que estiver fazendo, sem mudar de tela.</summary>
+    public void Abort()
+    {
+        _closed = true;
+        _cancel?.Cancel();
+    }
+
     [RelayCommand]
     private void Cancel()
     {
-        _closed = true;
-        if (IsConverting) _cancel?.Cancel();
-        else main.GoHomeCommand.Execute(null);
+        var converting = IsConverting;
+        Abort();
+        if (!converting) main.GoHomeCommand.Execute(null);
     }
 }

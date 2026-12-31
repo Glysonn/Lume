@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Lume.Core.Library;
 using Lume.Core.Model;
 using Lume.Core.Reading;
 
@@ -18,11 +19,13 @@ public sealed partial class ReadViewModel : ObservableObject
     private int _hit;
 
     private readonly MainViewModel _main;
+    private readonly LibraryBook? _entry;
     private bool _syncing;
 
-    public ReadViewModel(MainViewModel main, Book book, string path, ReadingStore store)
+    public ReadViewModel(MainViewModel main, Book book, LibraryBook? entry, string path, ReadingStore store)
     {
         _main = main;
+        _entry = entry;
         Comfort = new ComfortViewModel(main.Store);
         Chapters = book.Chapters.Select((c, i) => (c, i)).Where(x => x.c.Blocks.Any(book.IsVisible))
             .Select(x => new TocRow(x.i, string.IsNullOrWhiteSpace(x.c.Title) ? "(sem título)" : x.c.Title)).ToList();
@@ -53,6 +56,7 @@ public sealed partial class ReadViewModel : ObservableObject
     {
         Remember(place);
         var (percent, minutes) = ReadingProgress.At(Book, place);
+        if (_entry is not null) _main.Library.MarkRead(_entry, percent);
         Progress = $"{percent}% do livro" + (minutes > 0 ? $"  ·  {minutes} min no capítulo" : "");
         _syncing = true;
         CurrentChapter = Chapters.FirstOrDefault(c => c.Index == place.Chapter);

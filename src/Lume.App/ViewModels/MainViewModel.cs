@@ -8,6 +8,7 @@ using Lume.App.Services;
 using Lume.Core.Conversion;
 using Lume.Core.Editing;
 using Lume.Core.Epub;
+using Lume.Core.Library;
 using Lume.Core.Model;
 using Lume.Core.Projects;
 using Lume.Core.Reading;
@@ -20,9 +21,11 @@ public sealed partial class MainViewModel : ObservableObject
 {
     private readonly DispatcherTimer _autosave = new() { Interval = TimeSpan.FromSeconds(1.2) };
 
-    public MainViewModel(ProjectStore store, Dialogs dialogs)
+    public MainViewModel(ProjectStore store, BookLibrary library, Dialogs dialogs)
     {
         Store = store;
+        Library = library;
+        Reading = new ReadingStore(store.Folder);
         Dialogs = dialogs;
         _autosave.Tick += (_, _) => SaveNow();
         Home = new HomeViewModel(this);
@@ -30,6 +33,12 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     public ProjectStore Store { get; }
+    public BookLibrary Library { get; }
+    public ReadingStore Reading { get; }
+    /// <summary>O livro da biblioteca que está aberto. Nulo só se não deu para guardar nela.</summary>
+    public LibraryBook? Current { get; private set; }
+    /// <summary>Vinda dos livros de antes da biblioteca. Nada é aberto antes de ela terminar.</summary>
+    public Task Migration { get; private set; } = Task.CompletedTask;
     public Dialogs Dialogs { get; }
     public HomeViewModel Home { get; }
     public BookEditor? Editor { get; private set; }
@@ -66,6 +75,19 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Último arquivo gravado sem mudanças desde então: é o que pode ir para o Kindle.</summary>
     public string? LastSavedPath { get; set; }
 
+    public async void Migrate()
+    {
+        Migration = Task.Run(() =>
+        {
+            try { LibraryMigration.Run(Store, Library); }
+            // sem acesso à pasta, o app abre assim mesmo e tenta de novo na próxima vez
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        });
+        Home.Refresh();
+        await Migration;
+        Home.Refresh();
+    }
+
     [RelayCommand]
     private void GoHome()
     {
@@ -78,7 +100,8 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Back()
     {
-        if (Step == Step.Import) GoHome();
+        // voltar no meio da conversão é cancelar: o livro não entra na biblioteca
+        if (Page is ImportViewModel import) import.CancelCommand.Execute(null);
         else ShowBook();
     }
 
@@ -127,7 +150,7 @@ public sealed partial class MainViewModel : ObservableObject
             automatic switch { 0 => "", 1 => "1 correção feita", _ => $"{automatic} correções feitas" },
         }.Where(t => t.Length > 0));
         PanelOpen = Store.LoadSettings().PanelOpen;
-        Page = new ReadViewModel(this, book, EpubSource ?? ProjectPath!, new ReadingStore(Store.Folder));
+        Page = new ReadViewModel(this, book, Current, Current?.Folder ?? EpubSource ?? ProjectPath!, Reading);
         Step = Step.Read;
     }
 
@@ -161,55 +184,136 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task OpenOther()
+    private async Task AddEpub()
     {
-        if (await Dialogs.OpenFile("Abrir EPUB ou projeto", "*.epub", "*.lume") is { } path) await Open(path);
+        if (await Dialogs.OpenFile("Adicionar EPUB", "*.epub", "*.lume") is { } path) await Open(path);
     }
 
+    private static bool CannotOpen(Exception ex) => ex is IOException or InvalidDataException or InvalidOperationException
+        or System.Text.Json.JsonException or System.Xml.XmlException or UnauthorizedAccessException;
+
+    /// <summary>Um arquivo de fora: entra na biblioteca (ou já está nela) e é aberto.</summary>
     [RelayCommand]
     private async Task Open(string path)
     {
+        await Migration;
         SaveNow();
+        // outro arquivo no meio de uma importação: a anterior é cancelada
+        if (Page is ImportViewModel running)
+        {
+            running.Abort();
+            GoHome();
+        }
         try
         {
-            switch (Path.GetExtension(path).ToLowerInvariant())
+            var extension = Path.GetExtension(path).ToLowerInvariant();
+            if (extension is not (".pdf" or ".epub" or ".lume"))
             {
-                case ".pdf":
-                    Step = Step.Import;
-                    BookTitle = Path.GetFileNameWithoutExtension(path);
-                    var import = new ImportViewModel(this, path);
-                    Page = import;
-                    await import.Load();
-                    break;
-                case ".lume":
-                    Start(await Task.Run(() => ProjectStore.Load(path)), path);
-                    break;
-                case ".epub":
-                    await OpenEpub(path);
-                    break;
-                default:
-                    await Dialogs.Ask("Formato não aceito", "O Lume abre arquivos PDF, EPUB e projetos .lume.", "OK");
-                    break;
+                await Dialogs.Ask("Formato não aceito", "O Lume abre arquivos PDF, EPUB e projetos .lume.", "OK");
+                return;
             }
+
+            // o mesmo arquivo não entra duas vezes
+            var hash = await Task.Run(() => BookLibrary.Hash(path));
+            if (Library.FindByHash(hash) is { } same)
+            {
+                await Dialogs.Ask("Este livro já está na biblioteca", $"Vou abrir \"{same.Info.Title}\", que já está lá.", "OK");
+                await OpenBook(same);
+                return;
+            }
+
+            if (extension == ".pdf")
+            {
+                var (title, authors) = Converter.FromFileName(path);
+                if (!await IsNewBook(title, authors, path, "Converter mesmo assim")) return;
+                Step = Step.Import;
+                BookTitle = Path.GetFileNameWithoutExtension(path);
+                var import = new ImportViewModel(this, path);
+                Page = import;
+                await import.Load();
+                return;
+            }
+
+            var isProject = extension == ".lume";
+            var book = await Task.Run(() => isProject ? ProjectStore.Load(path) : EpubReader.Read(path));
+            if (!isProject) book.SourceEpubPath = Path.GetFullPath(path);
+            var original = isProject ? BookLibrary.OriginalOf(book) : Path.GetFullPath(path);
+            if (!await IsNewBook(book.Metadata.Title, book.Metadata.Authors, original ?? path, "Adicionar mesmo assim")) return;
+            await AddBook(book, original, isProject ? Path.GetFullPath(path) : null);
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException or System.Xml.XmlException or UnauthorizedAccessException)
+        catch (Exception ex) when (CannotOpen(ex))
         {
             await Dialogs.Ask("Não foi possível abrir", ex.Message, "OK");
             GoHome();
         }
     }
 
-    /// <summary>EPUB abre direto no leitor, com o texto, a capa e o salvar nas abas.</summary>
-    private async Task OpenEpub(string path)
+    /// <summary>Quando parece que o livro já está na biblioteca, a pessoa decide.</summary>
+    private async Task<bool> IsNewBook(string title, IReadOnlyList<string> authors, string source, string addLabel)
     {
-        var book = await Task.Run(() => EpubReader.Read(path));
-        book.SourceEpubPath = Path.GetFullPath(path);
-        Start(book, null);
-        Store.Remember(path, book, "Lendo");
+        if (Library.FindSimilar(title, authors, source) is not { } similar) return true;
+        var answer = await Dialogs.Ask("Parece que este livro já está na biblioteca",
+            $"\"{similar.Info.Title}\" já está lá, mas o arquivo é diferente.", "Cancelar", addLabel, "Abrir o que já está");
+        if (answer == 2) await OpenBook(similar);
+        else if (answer != 1) GoHome();
+        return answer == 1;
+    }
+
+    /// <summary>Guarda o livro na biblioteca e abre a cópia.</summary>
+    public async Task AddBook(Book book, string? original, string? project)
+    {
+        try
+        {
+            var entry = await Task.Run(() => Library.Add(book, original, project));
+            // o que já tinha sido lido desse arquivo antes continua valendo
+            foreach (var old in new[] { original, project })
+                if (old is not null) Reading.Copy(old, entry.Folder);
+            await OpenBook(entry);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await Dialogs.Ask("Não foi possível guardar na biblioteca", ex.Message + "\n\nO livro vai abrir assim mesmo.", "OK");
+            Current = null;
+            Start(book, project ?? (book.SourceEpubPath is null ? Store.NewProjectPath() : null));
+        }
+    }
+
+    public async Task OpenBook(LibraryBook entry)
+    {
+        SaveNow();
+        try
+        {
+            var book = await Task.Run(() => Library.Open(entry));
+            Current = entry;
+            var project = File.Exists(entry.ProjectPath) || entry.Info.Format == "pdf" ? entry.ProjectPath : null;
+            Start(book, project);
+        }
+        catch (Exception ex) when (CannotOpen(ex))
+        {
+            await Dialogs.Ask("Não foi possível abrir", ex.Message, "OK");
+            GoHome();
+        }
+    }
+
+    public async Task RemoveBook(LibraryBook entry)
+    {
+        var message = $"Remover \"{entry.Info.Title}\" da biblioteca?\n\nA pasta do livro vai para a Lixeira, com as edições. O arquivo que você adicionou, onde quer que esteja, não é tocado.";
+        if (await Dialogs.Ask("Remover da biblioteca", message, "Cancelar", "Remover") != 1) return;
+        if (Current?.Folder == entry.Folder)
+        {
+            SaveNow();
+            (Current, Editor, ProjectPath) = (null, null, null);
+        }
+        try { await Task.Run(() => Library.Remove(entry)); }
+        catch (Exception ex) when (CannotOpen(ex))
+        {
+            await Dialogs.Ask("Não foi possível remover", ex.Message, "OK");
+        }
+        Home.Refresh();
     }
 
     /// <summary>Passa a trabalhar com um livro, começando pela tela dele.</summary>
-    public void Start(Book book, string? projectPath)
+    private void Start(Book book, string? projectPath)
     {
         ProjectPath = projectPath;
         Editor = new BookEditor(book);
@@ -218,7 +322,7 @@ public sealed partial class MainViewModel : ObservableObject
         SavedText = "";
         LastSavedPath = null;
         // um livro novo já vira projeto; um EPUB, só quando algo mudar
-        if (!IsEpub) Touch();
+        if (!IsEpub && !File.Exists(ProjectPath)) Touch();
         ShowBook();
     }
 
@@ -227,7 +331,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         LastSavedPath = null;
         // num EPUB, o projeto só nasce quando alguma coisa muda
-        if (ProjectPath is null && IsEpub) ProjectPath = Store.NewProjectPath();
+        if (ProjectPath is null && IsEpub) ProjectPath = Current?.ProjectPath ?? Store.NewProjectPath();
         if (ProjectPath is null) return;
         SavedText = "Salvando…";
         _autosave.Stop();
@@ -242,8 +346,7 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             Store.Save(ProjectPath, ProjectStore.Serialize(Editor.Book));
-            if (Editor.Book.SourceEpubPath is { } source) Store.Forget(source);
-            Store.Remember(ProjectPath, Editor.Book, "Editando");
+            if (Current is not null) Library.Update(Current, Editor.Book);
             BookTitle = Editor.Book.Metadata.Title;
             SavedText = "Salvo";
         }

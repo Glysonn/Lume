@@ -19,11 +19,18 @@ public static partial class Converter
         var pages = PdfExtractor.Extract(path, password, excludedPages, read, ct);
         var result = Convert(pages, progress, ct);
         result.Book.SourcePdfPath = path;
+        var (title, authors) = FromFileName(path);
+        result.Book.Metadata.Title = title;
+        if (authors.Count > 0) result.Book.Metadata.Authors = authors;
+        return result;
+    }
+
+    /// <summary>Título e autor tirados do nome do arquivo ("Título -- Autor").</summary>
+    public static (string Title, List<string> Authors) FromFileName(string path)
+    {
         var name = CopyNumberRegex().Replace(Path.GetFileNameWithoutExtension(path), "").Trim();
         var parts = name.Split(" -- ", 2, StringSplitOptions.TrimEntries);
-        result.Book.Metadata.Title = parts[0];
-        if (parts.Length == 2) result.Book.Metadata.Authors = [parts[1]];
-        return result;
+        return (parts[0], parts.Length == 2 ? [parts[1]] : []);
     }
 
     [GeneratedRegex(@"\s*\(\d{1,2}\)$")]

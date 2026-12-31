@@ -98,11 +98,6 @@ public sealed class ProjectStore(string folder)
 
     public void SaveSettings(Settings settings) => Save(SettingsPath, JsonSerializer.SerializeToUtf8Bytes(settings, Json));
 
-    public void Forget(string path)
-    {
-        var settings = LoadSettings();
-        if (settings.Recent.RemoveAll(r => r.Path == path) > 0) SaveSettings(settings);
-    }
 
     public void Remember(string path, Book book, string status)
     {

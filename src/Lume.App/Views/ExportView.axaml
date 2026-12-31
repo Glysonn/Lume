@@ -21,7 +21,7 @@
         <WrapPanel Orientation="Horizontal">
           <Button Classes="primario grande" Margin="0,0,8,8" Content="Salvar como…" IsVisible="{Binding IsNewBook}" Command="{Binding SaveAsCommand}" />
           <Button Classes="primario grande" Margin="0,0,8,8" Content="Salvar uma cópia…" IsVisible="{Binding IsEpub}" Command="{Binding SaveAsCommand}" />
-          <Button Classes="grande" Margin="0,0,8,8" Content="Salvar por cima" IsVisible="{Binding IsEpub}" Command="{Binding OverwriteCommand}" />
+          <Button Classes="grande" Margin="0,0,8,8" Content="Salvar por cima" IsVisible="{Binding CanOverwrite}" Command="{Binding OverwriteCommand}" />
           <Button Classes="grande" Margin="0,0,8,8" Content="Abrir pasta" Command="{Binding OpenFolderCommand}" />
         </WrapPanel>
       </StackPanel>
