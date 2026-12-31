@@ -19,9 +19,10 @@ Gere o instalador no seu computador (não usa o GitHub Actions):
 powershell -ExecutionPolicy Bypass -File build\instalador-windows.ps1
 ```
 
-O arquivo sai em `dist\instalador\LumeApp-win-Setup.exe`. Ele leva o .NET junto, instala só para
-o seu usuário e cria atalho na área de trabalho. Para remover: Configurações → Aplicativos → Lume.
-Os projetos ficam em `%LOCALAPPDATA%\Lume` e não são apagados na desinstalação.
+O arquivo sai em `dist\instalador\Lume-Setup-<versão>.exe`. É um assistente comum do Windows
+(feito com [Inno Setup](https://jrsoftware.org/isinfo.php), que o script baixa para dentro de `dist\`):
+escolhe a pasta, cria atalhos e leva o .NET junto. Para remover: Configurações → Aplicativos → Lume.
+Ao desinstalar, ele pergunta se apaga também os seus dados (`%LOCALAPPDATA%\Lume`); o padrão é manter.
 
 Como o instalador não é assinado, em outro computador o Windows pode mostrar "O Windows protegeu o
 computador": clique em Mais informações → Executar assim mesmo.
@@ -58,6 +59,10 @@ Abrir um livro mostra a página, com um painel ao lado: **Editar texto**, **Capa
   arquivo antigo em `%LOCALAPPDATA%\Lume\originais`. Se só a capa e os dados mudaram, o texto
   e a aparência do livro ficam como estavam.
 
+A leitura ocupa a janela, com uma ou duas páginas, sumário e tela cheia (F11). Em **Aa** há fundo
+claro, sépia, cinza, escuro ou preto, filtro de luz azul, brilho, fonte, tamanho, espaçamentos,
+margens e largura da coluna.
+
 No leitor há busca no livro (sem diferenciar acentos), marcadores, e cada livro reabre onde
 você parou.
 
@@ -90,7 +95,7 @@ Para testar sem tocar nos seus livros, aponte a variável `LUME_DADOS` para outr
 | `tests/Lume.Tests` | Testes (xUnit) |
 
 Pacotes: Avalonia, Avalonia.Controls.WebView, CommunityToolkit.Mvvm, PDFtoImage (MIT) e
-PdfPig (Apache-2.0); o instalador usa Velopack (MIT).
+PdfPig (Apache-2.0). O instalador é feito com Inno Setup.
 
 ## Documentos
 
