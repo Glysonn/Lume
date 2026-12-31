@@ -24,23 +24,35 @@ public static class EpubSave
 
     public static bool TextChanged(Book book, string source) => Fingerprint(book) != Fingerprint(EpubReader.Read(source));
 
+    /// <summary>Um EPUB nunca é gravado sobre um PDF: nem o de fora, nem a cópia, nem outro qualquer.</summary>
+    public static void ProtectPdf(Book book, string target)
+    {
+        var full = Path.GetFullPath(target);
+        bool Is(string? pdf) => pdf is not null && string.Equals(Path.GetFullPath(pdf), full, StringComparison.OrdinalIgnoreCase);
+        if (Is(book.SourcePdfPath) || Is(book.OriginalPdfPath) || full.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) && File.Exists(full))
+            throw new InvalidOperationException("Não é permitido gravar por cima do PDF original.");
+    }
+
     /// <summary>
     /// Se só capa e dados mudaram, o miolo do original fica intacto; se o texto mudou, o livro é remontado.
     /// Ao gravar por cima do original, guarda antes uma cópia e devolve o caminho dela.
+    /// <paramref name="cameFrom"/> é o arquivo de fora, quando <paramref name="source"/> é a cópia da biblioteca.
     /// </summary>
-    public static string? Save(Book book, string source, string target, string backupFolder)
+    public static string? Save(Book book, string source, string target, string backupFolder, string? cameFrom = null)
     {
+        ProtectPdf(book, target);
         var original = EpubReader.Read(source);
         var textChanged = Fingerprint(book) != Fingerprint(original);
 
         string? backup = null;
-        if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase))
+        bool IsTarget(string? path) => path is not null && string.Equals(Path.GetFullPath(path), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase);
+        if ((IsTarget(source) || IsTarget(cameFrom)) && File.Exists(target))
         {
             Directory.CreateDirectory(backupFolder);
-            var name = $"{Path.GetFileNameWithoutExtension(source)} {DateTime.Now:yyyy-MM-dd HH-mm-ss}";
+            var name = $"{Path.GetFileNameWithoutExtension(target)} {DateTime.Now:yyyy-MM-dd HH-mm-ss}";
             backup = Path.Combine(backupFolder, name + ".epub");
             for (var i = 2; File.Exists(backup); i++) backup = Path.Combine(backupFolder, $"{name} ({i}).epub");
-            File.Copy(source, backup);
+            File.Copy(target, backup);
         }
 
         if (textChanged) EpubWriter.Write(book, target);

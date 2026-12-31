@@ -15,8 +15,7 @@ public static class EpubWriter
     public static void Write(Book book, string path)
     {
         // escreve ao lado e troca no fim: nunca deixa um EPUB pela metade
-        if (book.SourcePdfPath is { } pdf && string.Equals(Path.GetFullPath(pdf), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Não é permitido gravar por cima do PDF original.");
+        EpubSave.ProtectPdf(book, path);
         var temp = path + ".parcial";
         using (var stream = File.Create(temp)) Write(book, stream);
         File.Move(temp, path, overwrite: true);
