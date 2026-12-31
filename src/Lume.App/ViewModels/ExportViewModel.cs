@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Net.Mail;
-using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Lume.App.Services;
@@ -17,36 +16,39 @@ public sealed partial class ExportViewModel : ObservableObject
     private readonly MainViewModel _main;
     private readonly Book _book;
 
-    public ExportViewModel(MainViewModel main, Book book)
+    public ExportViewModel(MainViewModel main, Book book, bool kindle)
     {
+        IsKindle = kindle;
         _main = main;
         _book = book;
-        Cover = book.Cover is { } c && c.MediaType != "image/svg+xml" ? new Bitmap(new MemoryStream(c.Data)) : null;
         var settings = main.Store.LoadSettings();
         _folder = settings.LastExportFolder ?? "Você escolhe ao salvar";
         var chapters = book.Chapters.Count(c => c.Blocks.Any(book.IsVisible));
         FileSummary = "EPUB · " + (chapters == 1 ? "1 capítulo" : $"{chapters} capítulos");
-        foreach (var kindle in settings.Kindles) Kindles.Add(kindle);
+        foreach (var device in settings.Kindles) Kindles.Add(device);
         _selectedKindle = Kindles.FirstOrDefault();
         _gmailAddress = settings.GmailAddress ?? "";
         _hasPassword = Secrets.Unprotect(settings.GmailSecret) is not null;
 
-        // EPUB aberto e sem mudanças: já dá para mandar o próprio arquivo
-        if (main.EpubSource is { } source && main.ProjectPath is null)
+        // já salvo, ou um EPUB sem mudanças: dá para mandar esse arquivo
+        var ready = main.LastSavedPath ?? (main.ProjectPath is null ? main.EpubSource : null);
+        if (ready is not null && File.Exists(ready))
         {
-            _savedPath = source;
-            _folder = Path.GetDirectoryName(source)!;
-            _result = "Nada mudou neste livro.";
-            _detail = "O arquivo original já pode ser enviado ao Kindle.";
+            _savedPath = ready;
+            _folder = Path.GetDirectoryName(ready)!;
+            _result = main.LastSavedPath is null ? "Nada mudou neste livro." : "Já salvo.";
+            _detail = ready;
         }
     }
 
     public string Title => _book.Metadata.Title;
     public string Authors => string.Join(", ", _book.Metadata.Authors);
-    public Bitmap? Cover { get; }
     public string FileSummary { get; }
     public bool IsEpub => _main.EpubSource is not null;
     public bool IsNewBook => !IsEpub;
+    public bool IsKindle { get; }
+    public bool IsSave => !IsKindle;
+    public bool NeedsSave => SavedPath is null;
     public bool CanSendDirectly => Secrets.Available;
 
     [ObservableProperty] private string _folder;
@@ -54,8 +56,8 @@ public sealed partial class ExportViewModel : ObservableObject
     [ObservableProperty] private string _detail = "O livro é conferido assim que for salvo.";
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(OpenFolderCommand), nameof(GmailCommand), nameof(MailAppCommand), nameof(SendCommand))]
+    [NotifyPropertyChangedFor(nameof(NeedsSave))]
     private string? _savedPath;
-    [ObservableProperty] private bool _showKindle;
     [ObservableProperty] private string _kindleNote = "";
 
     [RelayCommand]
@@ -96,6 +98,8 @@ public sealed partial class ExportViewModel : ObservableObject
             Detail = problems.Count == 0 ? "Conferência do Lume: estrutura, sumário e ligações internas estão certos." : string.Join("\n", problems.Take(6));
             if (backup is not null) Detail += "\nO original de antes ficou guardado em " + backup;
             SavedPath = path;
+            _main.LastSavedPath = path;
+            KindleNote = "";
             Folder = Path.GetDirectoryName(path)!;
             var settings = _main.Store.LoadSettings();
             settings.LastExportFolder = Folder;
@@ -142,13 +146,6 @@ public sealed partial class ExportViewModel : ObservableObject
     private bool _hasPassword;
     public bool NeedsPassword => !HasPassword;
     public bool HasKindles => Kindles.Count > 0;
-
-    [RelayCommand]
-    private void SendToKindle()
-    {
-        ShowKindle = !ShowKindle;
-        KindleNote = SavedPath is null ? "Salve o livro primeiro: é o arquivo salvo que vai no anexo." : "";
-    }
 
     [RelayCommand]
     private void AddKindle()

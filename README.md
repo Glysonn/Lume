@@ -45,20 +45,18 @@ dotnet test
 
 ## Usar
 
-1. **Converter um PDF**: escolha ou arraste o arquivo, desmarque páginas que não fazem parte
-   do livro e clique em Converter. PDF com senha pede a senha.
-2. **Organizar**: clique num bloco para editar. Arraste pelo nome do tipo ("Parágrafo") para mover.
-   `**negrito**`, `*itálico*` e `[^1]` (chamada de nota) aparecem ao editar.
-3. **Sugestões de revisão**: no canto inferior esquerdo. O que é duvidoso só muda se você aceitar.
-   Defeitos que se repetem no livro todo (falas sem travessão, palavras partidas) já vêm
-   corrigidos, listados ali, cada um com **Desfazer**.
-4. **Estilo**: capa, dados do livro e aparência do texto.
-5. **Exportar**: Salvar como. O livro é conferido depois de salvo.
+Abrir um livro mostra a página, com um painel ao lado: **Editar texto**, **Capa e dados**,
+**Salvar** e **Enviar ao Kindle**. Não há ordem obrigatória.
 
-Um **EPUB** abre direto na leitura, com as abas **Ler**, **Texto**, **Capa e dados** e
-**Salvar**. Dá para salvar uma cópia ou por cima do original; neste caso o Lume guarda antes o
-arquivo antigo em `%LOCALAPPDATA%\Lume\originais`. Se só a capa e os dados mudaram, o texto e
-a aparência do livro ficam como estavam.
+- **PDF:** escolha ou arraste o arquivo, desmarque as páginas que não fazem parte do livro e
+  clique em Converter. PDF com senha pede a senha.
+- **Editar texto:** clique num bloco. Arraste pelo nome do tipo ("Parágrafo") para mover.
+  `**negrito**`, `*itálico*` e `[^1]` (chamada de nota) aparecem ao editar.
+- **Sugestões de revisão:** no canto inferior esquerdo da edição. O que é duvidoso só muda se
+  você aceitar. Defeitos repetidos no livro todo já vêm corrigidos, cada um com **Desfazer**.
+- **EPUB:** dá para salvar uma cópia ou por cima do original; neste caso o Lume guarda antes o
+  arquivo antigo em `%LOCALAPPDATA%\Lume\originais`. Se só a capa e os dados mudaram, o texto
+  e a aparência do livro ficam como estavam.
 
 No leitor há busca no livro (sem diferenciar acentos), marcadores, e cada livro reabre onde
 você parou.

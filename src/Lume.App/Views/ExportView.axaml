@@ -1,17 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" xmlns:p="using:Lume.Core.Projects" x:Class="Lume.App.Views.ExportView" x:DataType="vm:ExportViewModel">
   <ScrollViewer>
-    <StackPanel Orientation="Horizontal" Spacing="56" HorizontalAlignment="Center" Margin="24,64">
-      <Border Width="240" Height="360" VerticalAlignment="Top" BorderBrush="{DynamicResource Linha}" BorderThickness="1">
-        <Panel>
-          <TextBlock Classes="suave" Text="Sem capa" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          <Image Source="{Binding Cover}" />
-        </Panel>
-      </Border>
-      <StackPanel Width="520" Spacing="12">
-        <TextBlock FontFamily="{StaticResource Livro}" FontSize="30" Text="{Binding Title}" TextWrapping="Wrap" />
-        <TextBlock Classes="suave" Text="{Binding Authors}" />
+    <StackPanel Margin="24,20" Spacing="12">
+      <TextBlock FontFamily="{StaticResource Livro}" FontSize="22" Text="{Binding Title}" TextWrapping="Wrap" />
+      <TextBlock Classes="suave" Text="{Binding Authors}" />
+
+      <StackPanel IsVisible="{Binding IsSave}" Spacing="12">
         <Border BorderBrush="{DynamicResource Linha}" BorderThickness="0,1" Padding="0,12">
-          <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="16" ColumnSpacing="16">
+          <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="14" ColumnSpacing="14">
             <TextBlock Classes="suave" Text="Arquivo" />
             <TextBlock Grid.Column="1" Text="{Binding FileSummary}" />
             <TextBlock Grid.Row="1" Classes="suave" Text="Conferência" />
@@ -23,15 +18,20 @@
             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Folder}" TextWrapping="Wrap" />
           </Grid>
         </Border>
-        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
-          <Button Classes="primario grande" Content="Salvar como…" IsVisible="{Binding IsNewBook}" Command="{Binding SaveAsCommand}" />
-          <Button Classes="primario grande" Content="Salvar uma cópia…" IsVisible="{Binding IsEpub}" Command="{Binding SaveAsCommand}" />
-          <Button Classes="grande" Content="Salvar por cima" IsVisible="{Binding IsEpub}" Command="{Binding OverwriteCommand}" />
-          <Button Classes="grande" Content="Abrir pasta" Command="{Binding OpenFolderCommand}" />
-          <Button Classes="grande" Content="Enviar ao Kindle" Command="{Binding SendToKindleCommand}" />
-        </StackPanel>
-        <Border IsVisible="{Binding ShowKindle}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
-          <StackPanel Spacing="10">
+        <WrapPanel Orientation="Horizontal">
+          <Button Classes="primario grande" Margin="0,0,8,8" Content="Salvar como…" IsVisible="{Binding IsNewBook}" Command="{Binding SaveAsCommand}" />
+          <Button Classes="primario grande" Margin="0,0,8,8" Content="Salvar uma cópia…" IsVisible="{Binding IsEpub}" Command="{Binding SaveAsCommand}" />
+          <Button Classes="grande" Margin="0,0,8,8" Content="Salvar por cima" IsVisible="{Binding IsEpub}" Command="{Binding OverwriteCommand}" />
+          <Button Classes="grande" Margin="0,0,8,8" Content="Abrir pasta" Command="{Binding OpenFolderCommand}" />
+        </WrapPanel>
+      </StackPanel>
+
+      <Border IsVisible="{Binding IsKindle}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+        <StackPanel Spacing="10">
+          <StackPanel Spacing="8" IsVisible="{Binding NeedsSave}">
+            <TextBlock TextWrapping="Wrap" Text="Salve o livro primeiro: é o arquivo salvo que vai no anexo." />
+            <Button Content="Salvar…" Command="{Binding SaveAsCommand}" />
+          </StackPanel>
             <TextBlock Classes="secao" Text="Para qual Kindle" />
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasKindles}">
               <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Kindles}" SelectedItem="{Binding SelectedKindle}">
@@ -69,9 +69,8 @@
               </StackPanel>
             </Expander>
             <TextBlock TextWrapping="Wrap" Text="{Binding KindleNote}" />
-          </StackPanel>
-        </Border>
-      </StackPanel>
+        </StackPanel>
+      </Border>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

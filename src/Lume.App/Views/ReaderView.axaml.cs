@@ -122,7 +122,10 @@ public partial class ReaderView : UserControl
     {
         if (book.Chapters.Count == 0) return;
         var fraction = Math.Clamp(place.Fraction, 0, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        Open(book, Math.Clamp(place.Chapter, 0, book.Chapters.Count - 1),
+        var index = Math.Clamp(place.Chapter, 0, book.Chapters.Count - 1);
+        // capítulo só com páginas removidas não tem o que mostrar: vai para o seguinte
+        while (index < book.Chapters.Count - 1 && !book.Chapters[index].Blocks.Any(book.IsVisible)) index++;
+        Open(book, index,
             $"(function(){{var w=window.innerWidth;window.scrollTo(Math.floor({fraction}*document.documentElement.scrollWidth/w+0.02)*w,0);}})()");
     }
 

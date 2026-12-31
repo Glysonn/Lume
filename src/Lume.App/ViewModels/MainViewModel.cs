@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,7 +14,7 @@ using Lume.Core.Reading;
 
 namespace Lume.App.ViewModels;
 
-public enum Step { Home, Import, Organize, Style, Export, Read }
+public enum Step { Home, Import, Organize, Style, Read }
 
 public sealed partial class MainViewModel : ObservableObject
 {
@@ -40,19 +41,22 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private ObservableObject _page;
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasHeader), nameof(IsImport), nameof(IsOrganize), nameof(IsStyle), nameof(IsExport), nameof(IsRead), nameof(IsEpub), nameof(IsPdfBook), nameof(NextLabel), nameof(HasNext))]
+    [NotifyPropertyChangedFor(nameof(HasHeader), nameof(IsBook), nameof(BackText))]
     private Step _step;
     [ObservableProperty] private string _bookTitle = "";
+    [ObservableProperty] private string _bookAuthors = "";
+    [ObservableProperty] private Bitmap? _bookCover;
+    [ObservableProperty] private string _pendingText = "";
     [ObservableProperty] private string _savedText = "";
 
-    public bool HasHeader => Step != Step.Home;
-    public bool IsRead => Step == Step.Read;
-    public bool IsImport => Step == Step.Import;
-    public bool IsOrganize => Step == Step.Organize;
-    public bool IsStyle => Step == Step.Style;
-    public bool IsExport => Step == Step.Export;
-    public bool HasNext => !IsEpub && Step is Step.Organize or Step.Style;
-    public string NextLabel => "Continuar";
+    /// <summary>Tela do livro: a página à direita e as ações no painel ao lado.</summary>
+    public bool IsBook => Step == Step.Read;
+    /// <summary>Barra fina, só com o caminho de volta, nas telas que ocupam a janela.</summary>
+    public bool HasHeader => Step is Step.Import or Step.Organize or Step.Style;
+    public string BackText => Step == Step.Import ? "‹ Meus livros" : "‹ Voltar ao livro";
+
+    /// <summary>Último arquivo gravado sem mudanças desde então: é o que pode ir para o Kindle.</summary>
+    public string? LastSavedPath { get; set; }
 
     [RelayCommand]
     private void GoHome()
@@ -64,25 +68,58 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task GoTo(string step)
+    private void Back()
     {
-        if (Editor is null) return;
-        var target = Enum.Parse<Step>(step);
-        if (target == Step.Import) return;
-        (Page as OrganizeViewModel)?.Commit();
-        SaveNow();
-        Step = target;
-        Page = target switch
-        {
-            Step.Read when EpubSource is { } epub => Reader(Editor.Book, epub),
-            Step.Organize => new OrganizeViewModel(this, Editor),
-            Step.Style => new StyleViewModel(this, Editor.Book),
-            _ => new ExportViewModel(this, Editor.Book),
-        };
+        if (Step == Step.Import) GoHome();
+        else ShowBook();
     }
 
     [RelayCommand]
-    private Task Next() => GoTo(Step == Step.Organize ? nameof(Step.Style) : nameof(Step.Export));
+    private void EditText()
+    {
+        if (Editor is null) return;
+        Page = new OrganizeViewModel(this, Editor);
+        Step = Step.Organize;
+    }
+
+    [RelayCommand]
+    private void EditCover()
+    {
+        if (Editor is null) return;
+        Page = new StyleViewModel(this, Editor.Book);
+        Step = Step.Style;
+    }
+
+    [RelayCommand] private Task SaveBook() => Export(kindle: false);
+    [RelayCommand] private Task SendBook() => Export(kindle: true);
+
+    private async Task Export(bool kindle)
+    {
+        if (Editor is null) return;
+        SaveNow();
+        await Dialogs.Show(kindle ? "Enviar ao Kindle" : "Salvar o livro", new ExportViewModel(this, Editor.Book, kindle));
+    }
+
+    /// <summary>Volta (ou chega) à tela do livro.</summary>
+    private void ShowBook()
+    {
+        if (Editor is null) return;
+        SaveNow();
+        var book = Editor.Book;
+        BookTitle = book.Metadata.Title;
+        BookAuthors = string.Join(", ", book.Metadata.Authors);
+        BookCover = book.Cover is { } c && c.MediaType != "image/svg+xml" ? new Bitmap(new MemoryStream(c.Data)) : null;
+        var listed = book.Suggestions.Where(s => !book.RemovedPages.Contains(s.Page)).ToList();
+        var pending = listed.Count(s => s.State == SuggestionState.Pending);
+        var automatic = listed.Count(s => s.Automatic && s.State == SuggestionState.Accepted);
+        PendingText = string.Join(" · ", new[]
+        {
+            pending switch { 0 => "", 1 => "1 sugestão de revisão", _ => $"{pending} sugestões de revisão" },
+            automatic switch { 0 => "", 1 => "1 correção feita", _ => $"{automatic} correções feitas" },
+        }.Where(t => t.Length > 0));
+        Page = new ReadViewModel(book, EpubSource ?? ProjectPath!, new ReadingStore(Store.Folder));
+        Step = Step.Read;
+    }
 
     [RelayCommand]
     private void ToggleTheme()
@@ -145,9 +182,7 @@ public sealed partial class MainViewModel : ObservableObject
         Store.Remember(path, book, "Lendo");
     }
 
-    private ReadViewModel Reader(Book book, string path) => new(book, path, new ReadingStore(Store.Folder));
-
-    /// <summary>Passa a trabalhar com um livro. EPUB começa na leitura; o resto, na organização.</summary>
+    /// <summary>Passa a trabalhar com um livro, começando pela tela dele.</summary>
     public void Start(Book book, string? projectPath)
     {
         ProjectPath = projectPath;
@@ -155,22 +190,16 @@ public sealed partial class MainViewModel : ObservableObject
         Editor.Changed += Touch;
         BookTitle = book.Metadata.Title;
         SavedText = "";
-        // volta ao início antes, para as abas se redesenharem para o tipo de livro
-        Step = Step.Home;
-        if (EpubSource is { } epub)
-        {
-            Page = Reader(book, epub);
-            Step = Step.Read;
-            return;
-        }
-        Page = new OrganizeViewModel(this, Editor);
-        Step = Step.Organize;
-        Touch();
+        LastSavedPath = null;
+        // um livro novo já vira projeto; um EPUB, só quando algo mudar
+        if (!IsEpub) Touch();
+        ShowBook();
     }
 
     /// <summary>Algo mudou: salva sozinho daqui a pouco.</summary>
     public void Touch()
     {
+        LastSavedPath = null;
         // num EPUB, o projeto só nasce quando alguma coisa muda
         if (ProjectPath is null && IsEpub) ProjectPath = Store.NewProjectPath();
         if (ProjectPath is null) return;
@@ -188,7 +217,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             Store.Save(ProjectPath, ProjectStore.Serialize(Editor.Book));
             if (Editor.Book.SourceEpubPath is { } source) Store.Forget(source);
-            Store.Remember(ProjectPath, Editor.Book, Step switch { Step.Style => "Escolhendo estilo", Step.Export => "Pronto para exportar", _ => "Organizando" });
+            Store.Remember(ProjectPath, Editor.Book, "Editando");
             BookTitle = Editor.Book.Metadata.Title;
             SavedText = "Salvo";
         }

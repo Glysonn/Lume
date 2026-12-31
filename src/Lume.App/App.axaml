@@ -100,20 +100,9 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
-    <Style Selector="Button.passo">
-      <Setter Property="MinHeight" Value="51" />
-      <Setter Property="Foreground" Value="{DynamicResource Suave}" />
-    </Style>
-    <Style Selector="Button.passo /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0,0,0,2" />
-      <Setter Property="CornerRadius" Value="0" />
-      <Setter Property="Foreground" Value="{DynamicResource Suave}" />
-    </Style>
-    <Style Selector="Button.passo.atual /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="BorderBrush" Value="{DynamicResource Destaque}" />
-      <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+    <Style Selector="Button.acao">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
     </Style>
     <Style Selector="TextBlock.suave"><Setter Property="Foreground" Value="{DynamicResource Suave}" /></Style>
     <Style Selector="TextBlock.titulo"><Setter Property="FontSize" Value="20" /><Setter Property="FontWeight" Value="SemiBold" /></Style>

@@ -1,35 +1,49 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.MainWindow" x:DataType="vm:MainViewModel"
         Title="Lume" Icon="/Assets/lume.ico" Width="1280" Height="820" MinWidth="1060" MinHeight="660" DragDrop.AllowDrop="True">
   <DockPanel>
+    <Border DockPanel.Dock="Left" IsVisible="{Binding IsBook}" Width="230" Background="{DynamicResource Lateral}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,1,0" Padding="16">
+      <DockPanel>
+        <Button DockPanel.Dock="Top" Classes="plano" Content="‹ Meus livros" Command="{Binding GoHomeCommand}" />
+        <StackPanel DockPanel.Dock="Bottom" Spacing="4">
+          <TextBlock Text="{Binding SavedText}" Classes="suave" FontSize="12" Margin="7,0" TextWrapping="Wrap" />
+          <Button Classes="plano" Content="Tema" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="Trocar entre claro e escuro" />
+        </StackPanel>
+        <ScrollViewer>
+          <StackPanel Spacing="6" Margin="0,14,0,0">
+            <Border Width="132" Height="196" BorderBrush="{DynamicResource Linha}" BorderThickness="1" Background="{DynamicResource Fundo}" HorizontalAlignment="Left" Margin="7,0,0,6">
+              <Panel>
+                <TextBlock Classes="suave" Text="Sem capa" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Image Source="{Binding BookCover}" />
+              </Panel>
+            </Border>
+            <TextBlock Margin="7,0" Text="{Binding BookTitle}" FontFamily="{StaticResource Livro}" FontSize="16" TextWrapping="Wrap" />
+            <TextBlock Margin="7,0" Classes="suave" Text="{Binding BookAuthors}" TextWrapping="Wrap" />
+            <Border BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="0,8,0,0" Margin="0,10,0,0">
+              <StackPanel>
+                <Button Classes="plano acao" Content="Editar texto" Command="{Binding EditTextCommand}" />
+                <Button Classes="plano acao" Command="{Binding EditTextCommand}" IsVisible="{Binding PendingText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Classes="suave" FontSize="12" Text="{Binding PendingText}" />
+                </Button>
+                <Button Classes="plano acao" Content="Capa e dados" Command="{Binding EditCoverCommand}" />
+              </StackPanel>
+            </Border>
+            <Border BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+              <StackPanel>
+                <Button Classes="plano acao" Content="Salvar…" Command="{Binding SaveBookCommand}" />
+                <Button Classes="plano acao" Content="Enviar ao Kindle" Command="{Binding SendBookCommand}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
     <Border DockPanel.Dock="Top" IsVisible="{Binding HasHeader}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1" Height="52" Padding="12,0">
-      <Grid ColumnDefinitions="*,Auto,*">
-        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" ClipToBounds="True">
-          <Button Classes="plano" Command="{Binding GoHomeCommand}" ToolTip.Tip="Voltar aos livros">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <v:Logo Width="22" Height="22" />
-              <TextBlock Text="Lume" FontFamily="{StaticResource Livro}" FontSize="18" FontWeight="SemiBold" />
-            </StackPanel>
-          </Button>
-          <TextBlock Text="{Binding BookTitle}" Classes="suave" FontStyle="Italic" FontFamily="{StaticResource Livro}" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" />
-        </StackPanel>
-        <Panel Grid.Column="1">
-        <StackPanel IsVisible="{Binding IsEpub}" Orientation="Horizontal" Spacing="4">
-          <Button Classes="passo" Classes.atual="{Binding IsRead}" Content="Ler" Command="{Binding GoToCommand}" CommandParameter="Read" />
-          <Button Classes="passo" Classes.atual="{Binding IsOrganize}" Content="Texto" Command="{Binding GoToCommand}" CommandParameter="Organize" />
-          <Button Classes="passo" Classes.atual="{Binding IsStyle}" Content="Capa e dados" Command="{Binding GoToCommand}" CommandParameter="Style" />
-          <Button Classes="passo" Classes.atual="{Binding IsExport}" Content="Salvar" Command="{Binding GoToCommand}" CommandParameter="Export" />
-        </StackPanel>
-        <StackPanel IsVisible="{Binding IsPdfBook}" Orientation="Horizontal" Spacing="4">
-          <Button Classes="passo" Classes.atual="{Binding IsImport}" Content="1  Importar" Command="{Binding GoToCommand}" CommandParameter="Import" />
-          <Button Classes="passo" Classes.atual="{Binding IsOrganize}" Content="2  Organizar" Command="{Binding GoToCommand}" CommandParameter="Organize" />
-          <Button Classes="passo" Classes.atual="{Binding IsStyle}" Content="3  Estilo" Command="{Binding GoToCommand}" CommandParameter="Style" />
-          <Button Classes="passo" Classes.atual="{Binding IsExport}" Content="4  Exportar" Command="{Binding GoToCommand}" CommandParameter="Export" />
-        </StackPanel>
-        </Panel>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Classes="plano" VerticalAlignment="Center" Content="{Binding BackText}" Command="{Binding BackCommand}" />
+        <TextBlock Grid.Column="1" Margin="16,0" Text="{Binding BookTitle}" Classes="suave" FontStyle="Italic" FontFamily="{StaticResource Livro}" VerticalAlignment="Center" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
           <TextBlock Text="{Binding SavedText}" Classes="suave" FontSize="12" VerticalAlignment="Center" />
           <Button Classes="plano" Content="Tema" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="Trocar entre claro e escuro" />
-          <Button Classes="primario" Content="{Binding NextLabel}" IsVisible="{Binding HasNext}" Command="{Binding NextCommand}" />
         </StackPanel>
       </Grid>
     </Border>

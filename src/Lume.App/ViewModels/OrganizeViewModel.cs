@@ -26,7 +26,7 @@ public sealed partial class BlockItem(Block block, bool hidden, Bitmap? image) :
     [NotifyPropertyChangedFor(nameof(ShowText))]
     private bool _isEditing;
     [ObservableProperty] private string _draft = block.Text;
-    public bool ShowText => !IsEditing;
+    public bool ShowText => !IsEditing && !IsImage;
     public int Caret { get; set; }
 
     public bool Matches(Block b, bool isHidden) => b.Type == Type && b.Text == Markup && isHidden == IsHidden && b.SourcePage == SourcePage
