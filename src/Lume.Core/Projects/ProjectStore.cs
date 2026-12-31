@@ -17,6 +17,8 @@ public sealed class Settings
     public ReadingPrefs Reading { get; set; } = new();
     /// <summary>Painel com as ações do livro à mostra ao lado da leitura.</summary>
     public bool PanelOpen { get; set; } = true;
+    /// <summary>Tema escolhido no botão. Sem escolha, o app segue o do sistema.</summary>
+    public bool? DarkTheme { get; set; }
     public List<KindleDevice> Kindles { get; set; } = [];
     public string? GmailAddress { get; set; }
     /// <summary>Senha de app já cifrada pelo sistema; nunca em texto puro.</summary>

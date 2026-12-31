@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Lume.App.Services;
 using Lume.App.ViewModels;
 using Lume.App.Views;
@@ -17,7 +18,9 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new MainWindow();
-            var main = new MainViewModel(new ProjectStore(ProjectStore.DefaultFolder), new Dialogs(window));
+            var store = new ProjectStore(ProjectStore.DefaultFolder);
+            if (store.LoadSettings().DarkTheme is { } dark) RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+            var main = new MainViewModel(store, new Dialogs(window));
             window.DataContext = main;
             window.Closing += (_, _) => main.SaveNow();
             desktop.MainWindow = window;

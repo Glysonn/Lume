@@ -148,7 +148,10 @@ public sealed partial class MainViewModel : ObservableObject
     private void ToggleTheme()
     {
         var app = Application.Current!;
-        app.RequestedThemeVariant = app.ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
+        var settings = Store.LoadSettings();
+        settings.DarkTheme = app.ActualThemeVariant != ThemeVariant.Dark;
+        app.RequestedThemeVariant = settings.DarkTheme.Value ? ThemeVariant.Dark : ThemeVariant.Light;
+        Store.SaveSettings(settings);
     }
 
     [RelayCommand]
