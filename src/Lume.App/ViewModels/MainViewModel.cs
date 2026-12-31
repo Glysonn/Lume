@@ -9,6 +9,7 @@ using Lume.Core.Editing;
 using Lume.Core.Epub;
 using Lume.Core.Model;
 using Lume.Core.Projects;
+using Lume.Core.Reading;
 
 namespace Lume.App.ViewModels;
 
@@ -146,7 +147,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (choice <= 0) return;
         if (choice == 3)
         {
-            Read(book);
+            Read(book, path);
             return;
         }
         if (choice == 1)
@@ -160,13 +161,25 @@ public sealed partial class MainViewModel : ObservableObject
         Start(book, Store.NewProjectPath());
     }
 
-    /// <summary>Só leitura: nada é salvo nem entra nos recentes.</summary>
-    public void Read(Book book)
+    /// <summary>Só leitura: o arquivo não é alterado.</summary>
+    public void Read(Book book, string path)
     {
         Editor = null;
         ProjectPath = null;
         Step = Step.Read;
-        Page = new ReadViewModel(book, () => GoHomeCommand.Execute(null));
+        Store.Remember(path, book, "Lendo");
+        Page = new ReadViewModel(book, path, new ReadingStore(Store.Folder), () => GoHomeCommand.Execute(null));
+    }
+
+    /// <summary>Um livro que já estava sendo lido abre direto no leitor.</summary>
+    public async Task ContinueReading(string path)
+    {
+        SaveNow();
+        try { Read(await Task.Run(() => EpubReader.Read(path)), path); }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException or UnauthorizedAccessException)
+        {
+            await Dialogs.Ask("Não consegui abrir", ex.Message, "OK");
+        }
     }
 
     /// <summary>Passa a trabalhar com um livro: abre o editor (ou a tela de estilo).</summary>

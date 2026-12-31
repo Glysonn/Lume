@@ -11,6 +11,7 @@ public sealed record RecentProject(string Path, string Title, string Authors, st
 public sealed class Settings
 {
     public string? LastExportFolder { get; set; }
+    public string? KindleEmail { get; set; }
     public List<RecentProject> Recent { get; set; } = [];
 }
 
@@ -23,7 +24,8 @@ public sealed class ProjectStore(string folder)
     public string Folder { get; } = Directory.CreateDirectory(folder).FullName;
     private string SettingsPath => Path.Combine(Folder, "configuracoes.json");
 
-    public static string DefaultFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lume");
+    /// <summary>LUME_DADOS troca a pasta, para testar sem mexer nos livros de quem usa.</summary>
+    public static string DefaultFolder => Environment.GetEnvironmentVariable("LUME_DADOS") is { Length: > 0 } other ? other : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lume");
 
     public string NewProjectPath()
     {

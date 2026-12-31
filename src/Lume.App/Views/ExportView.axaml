@@ -28,8 +28,19 @@
           <Button Classes="grande" Content="Abrir pasta" Command="{Binding OpenFolderCommand}" />
           <Button Classes="grande" Content="Enviar ao Kindle" Command="{Binding SendToKindleCommand}" />
         </StackPanel>
-        <TextBlock Classes="suave" TextWrapping="Wrap" IsVisible="{Binding ShowKindle}"
-                   Text="A página da Amazon foi aberta no navegador. Entre na sua conta, arraste o arquivo EPUB que você salvou para a área indicada e confirme. O livro aparece no Kindle em alguns minutos. O Lume não envia nada sozinho." />
+        <Border IsVisible="{Binding ShowKindle}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="secao" Text="Por e-mail" />
+            <TextBox Text="{Binding KindleEmail}" PlaceholderText="O e-mail do seu Kindle (nome@kindle.com)" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Abrir no Gmail" Command="{Binding GmailCommand}" />
+              <Button Content="Abrir no programa de e-mail" Command="{Binding MailAppCommand}" />
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap" Text="{Binding KindleNote}" />
+            <TextBlock Classes="suave" FontSize="12" TextWrapping="Wrap" Text="O e-mail do Kindle está na sua conta da Amazon, em Conteúdo e dispositivos → Preferências → Configurações de documentos pessoais. Na mesma tela, o e-mail de onde você envia precisa estar na lista de aprovados." />
+            <Button Classes="plano" Content="Ou enviar pela página da Amazon" Command="{Binding KindleSiteCommand}" />
+          </StackPanel>
+        </Border>
       </StackPanel>
     </StackPanel>
   </ScrollViewer>

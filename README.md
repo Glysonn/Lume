@@ -58,6 +58,15 @@ dotnet test
 Para um EPUB pronto, use **Abrir EPUB ou projeto** e escolha entre **ler**, editar o texto ou
 só a capa e os dados (neste caso o texto não muda e o padrão é salvar uma cópia).
 
+No leitor há busca no livro (sem diferenciar acentos), marcadores, e cada livro reabre onde
+você parou. Livros abertos para ler aparecem nos recentes como "Lendo".
+
+Para mandar ao Kindle, salve o livro e clique em **Enviar ao Kindle**: o Lume abre o Gmail
+(ou o seu programa de e-mail) já endereçado e mostra o arquivo na pasta, para você anexar.
+O e-mail de origem precisa estar na lista de aprovados da sua conta da Amazon.
+
+Para testar sem tocar nos seus livros, aponte a variável `LUME_DADOS` para outra pasta.
+
 ## Limites conhecidos
 
 - As regras de conversão foram testadas com PDFs sintéticos; livros reais podem precisar de ajustes.
