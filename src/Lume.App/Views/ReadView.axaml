@@ -1,36 +1,77 @@
-<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.ReadView" x:DataType="vm:ReadViewModel">
-  <DockPanel Background="{DynamicResource Mesa}">
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" Margin="12,6">
-        <Button Classes="plano" Content="Buscar" Command="{Binding ToggleSearchCommand}" />
-        <Button Classes="plano" Content="Marcar página" Command="{Binding AddBookmarkCommand}" />
-        <Button Classes="plano" Content="Marcadores ▾">
-          <Button.Flyout><Flyout Placement="BottomEdgeAlignedRight">
-            <Panel Width="340">
-              <TextBlock Classes="suave" IsVisible="{Binding HasNoBookmarks}" TextWrapping="Wrap" Text="Nenhum marcador. Use “Marcar página” enquanto lê." />
-              <ScrollViewer MaxHeight="420">
-                <ItemsControl ItemsSource="{Binding Bookmarks}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:BookmarkRow">
-                      <Grid ColumnDefinitions="*,Auto" Margin="0,2">
-                        <Button Classes="plano" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                Command="{Binding $parent[v:ReadView].((vm:ReadViewModel)DataContext).OpenBookmarkCommand}" CommandParameter="{Binding}">
-                          <StackPanel>
-                            <TextBlock FontSize="12" Classes="suave" Text="{Binding Where}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock FontFamily="{StaticResource Livro}" Text="{Binding Snippet}" TextTrimming="CharacterEllipsis" />
-                          </StackPanel>
-                        </Button>
-                        <Button Grid.Column="1" Classes="plano" Content="Tirar" VerticalAlignment="Center"
-                                Command="{Binding $parent[v:ReadView].((vm:ReadViewModel)DataContext).RemoveBookmarkCommand}" CommandParameter="{Binding}" />
-                      </Grid>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.ReadView" x:DataType="vm:ReadViewModel" Focusable="True">
+  <DockPanel Background="{DynamicResource Fundo}">
+    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1" Padding="8,6">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <Button Classes="plano" Content="{Binding PanelLabel}" Command="{Binding TogglePanelCommand}" />
+          <Button Classes="plano" Content="Sumário" Command="{Binding ToggleTocCommand}" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Classes="suave" Margin="16,0" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding ChapterTitle}" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+          <Button Classes="plano" Content="Buscar" Command="{Binding ToggleSearchCommand}" />
+          <Button Classes="plano" Content="Marcar" Command="{Binding AddBookmarkCommand}" ToolTip.Tip="Marcar esta página" />
+          <Button Classes="plano" Content="Marcadores ▾">
+            <Button.Flyout><Flyout Placement="BottomEdgeAlignedRight">
+              <Panel Width="340">
+                <TextBlock Classes="suave" IsVisible="{Binding HasNoBookmarks}" TextWrapping="Wrap" Text="Nenhum marcador. Use “Marcar” enquanto lê." />
+                <ScrollViewer MaxHeight="420">
+                  <ItemsControl ItemsSource="{Binding Bookmarks}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:BookmarkRow">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                          <Button Classes="plano" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                  Command="{Binding $parent[v:ReadView].((vm:ReadViewModel)DataContext).OpenBookmarkCommand}" CommandParameter="{Binding}">
+                            <StackPanel>
+                              <TextBlock FontSize="12" Classes="suave" Text="{Binding Where}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock FontFamily="{StaticResource Livro}" Text="{Binding Snippet}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </Button>
+                          <Button Grid.Column="1" Classes="plano" Content="Tirar" VerticalAlignment="Center"
+                                  Command="{Binding $parent[v:ReadView].((vm:ReadViewModel)DataContext).RemoveBookmarkCommand}" CommandParameter="{Binding}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Panel>
+            </Flyout></Button.Flyout>
+          </Button>
+          <Button Classes="plano" Content="Aa" ToolTip.Tip="Ajustes de leitura">
+            <Button.Flyout><Flyout Placement="BottomEdgeAlignedRight">
+              <ScrollViewer MaxHeight="560" DataContext="{Binding Comfort}" x:DataType="vm:ComfortViewModel">
+                <StackPanel Width="300" Spacing="6" Margin="0,0,14,0">
+                  <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+                    <TextBlock VerticalAlignment="Center" Text="Fundo" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Themes}" SelectedIndex="{Binding Theme}" />
+                    <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="Fonte" />
+                    <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Fonts}" SelectedIndex="{Binding Font}" />
+                  </Grid>
+                  <TextBlock Text="{Binding Warmth, StringFormat='Filtro de luz azul: {0:0}%'}" Margin="0,8,0,0" />
+                  <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding Warmth}" />
+                  <TextBlock Text="{Binding Brightness, StringFormat='Brilho da página: {0:0}%'}" />
+                  <Slider Minimum="40" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding Brightness}" />
+                  <TextBlock Text="{Binding FontSize, StringFormat='Tamanho da letra: {0:0}'}" />
+                  <Slider Minimum="14" Maximum="34" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding FontSize}" />
+                  <TextBlock Text="{Binding LineHeight, StringFormat='Entre as linhas: {0:0.0}'}" />
+                  <Slider Minimum="1.3" Maximum="2.3" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding LineHeight}" />
+                  <TextBlock Text="{Binding LetterSpacing, StringFormat='Entre as letras: {0:0}'}" />
+                  <Slider Minimum="0" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding LetterSpacing}" />
+                  <TextBlock Text="{Binding Margin, StringFormat='Margens: {0:0}'}" />
+                  <Slider Minimum="16" Maximum="140" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding Margin}" />
+                  <TextBlock Text="{Binding Width, StringFormat='Largura máxima da coluna: {0:0}'}" />
+                  <Slider Minimum="400" Maximum="900" TickFrequency="20" IsSnapToTickEnabled="True" Value="{Binding Width}" />
+                  <CheckBox Content="Duas páginas em janela larga" IsChecked="{Binding TwoPages}" />
+                  <CheckBox Content="Texto justificado" IsChecked="{Binding Justify}" />
+                  <Button Content="Voltar ao padrão" Command="{Binding ResetCommand}" />
+                </StackPanel>
               </ScrollViewer>
-            </Panel>
-          </Flyout></Button.Flyout>
-        </Button>
-    </StackPanel>
-    <StackPanel DockPanel.Dock="Top" IsVisible="{Binding ShowSearch}" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,0,0,4">
+            </Flyout></Button.Flyout>
+          </Button>
+          <Button x:Name="Full" Classes="plano" Content="Tela cheia" ToolTip.Tip="F11" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <StackPanel DockPanel.Dock="Top" IsVisible="{Binding ShowSearch}" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,6">
       <TextBox x:Name="SearchBox" Width="260" PlaceholderText="Buscar no livro" Text="{Binding Term}">
         <TextBox.KeyBindings>
           <KeyBinding Gesture="Enter" Command="{Binding NextHitCommand}" />
@@ -42,6 +83,20 @@
       <Button Content="›" ToolTip.Tip="Próximo (Enter)" Command="{Binding NextHitCommand}" />
       <TextBlock Classes="suave" VerticalAlignment="Center" MinWidth="90" Text="{Binding SearchResult}" />
     </StackPanel>
-    <v:ReaderView x:Name="Reader" Width="520" />
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="8,4">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button x:Name="Previous" Classes="plano" Content="‹ Anterior" />
+        <TextBlock Grid.Column="1" Classes="suave" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Progress}" />
+        <Button x:Name="Next" Grid.Column="2" Classes="plano" Content="Próxima ›" />
+      </Grid>
+    </Border>
+    <Border DockPanel.Dock="Left" IsVisible="{Binding ShowToc}" Width="240" Background="{DynamicResource Lateral}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,1,0">
+      <ListBox ItemsSource="{Binding Chapters}" SelectedItem="{Binding CurrentChapter}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:TocRow"><TextBlock Text="{Binding Title}" TextWrapping="Wrap" /></DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+    <v:ReaderView x:Name="Reader" Reading="True" />
   </DockPanel>
 </UserControl>

@@ -7,6 +7,7 @@ using Lume.Core.Reading;
 namespace Lume.App.ViewModels;
 
 public sealed record BookmarkRow(Bookmark Mark, string Where, string Snippet);
+public sealed record TocRow(int Index, string Title);
 
 public sealed partial class ReadViewModel : ObservableObject
 {
@@ -16,8 +17,15 @@ public sealed partial class ReadViewModel : ObservableObject
     private List<SearchHit> _hits = [];
     private int _hit;
 
-    public ReadViewModel(Book book, string path, ReadingStore store)
+    private readonly MainViewModel _main;
+    private bool _syncing;
+
+    public ReadViewModel(MainViewModel main, Book book, string path, ReadingStore store)
     {
+        _main = main;
+        Comfort = new ComfortViewModel(main.Store);
+        Chapters = book.Chapters.Select((c, i) => (c, i)).Where(x => x.c.Blocks.Any(book.IsVisible))
+            .Select(x => new TocRow(x.i, string.IsNullOrWhiteSpace(x.c.Title) ? "(sem título)" : x.c.Title)).ToList();
         Book = book;
         _path = path;
         _store = store;
@@ -27,6 +35,44 @@ public sealed partial class ReadViewModel : ObservableObject
     }
 
     public Book Book { get; }
+    public ComfortViewModel Comfort { get; }
+    public List<TocRow> Chapters { get; }
+
+    [ObservableProperty] private bool _showToc;
+    [ObservableProperty] private TocRow? _currentChapter;
+    [ObservableProperty] private string _chapterTitle = "";
+    [ObservableProperty] private string _progress = "";
+
+    partial void OnCurrentChapterChanged(TocRow? value)
+    {
+        if (!_syncing && value is not null) PlaceRequested?.Invoke(new Place(value.Index, 0));
+    }
+
+    /// <summary>Chegou a uma página: guarda o lugar e atualiza o rodapé.</summary>
+    public void At(Place place)
+    {
+        Remember(place);
+        var (percent, minutes) = ReadingProgress.At(Book, place);
+        Progress = $"{percent}% do livro" + (minutes > 0 ? $"  ·  {minutes} min no capítulo" : "");
+        _syncing = true;
+        CurrentChapter = Chapters.FirstOrDefault(c => c.Index == place.Chapter);
+        ChapterTitle = CurrentChapter?.Title ?? "";
+        _syncing = false;
+    }
+
+    public string PanelLabel => _main.PanelOpen ? "Esconder painel" : "Painel do livro";
+    public void FullScreen(bool on) => _main.FullScreen = on;
+
+    [RelayCommand] private void ToggleToc() => ShowToc = !ShowToc;
+    [RelayCommand]
+    private void TogglePanel()
+    {
+        _main.PanelOpen = !_main.PanelOpen;
+        var settings = _main.Store.LoadSettings();
+        settings.PanelOpen = _main.PanelOpen;
+        _main.Store.SaveSettings(settings);
+        OnPropertyChanged(nameof(PanelLabel));
+    }
     /// <summary>Onde a leitura parou da última vez.</summary>
     public Place? Start { get; }
     public ObservableCollection<BookmarkRow> Bookmarks { get; } = [];

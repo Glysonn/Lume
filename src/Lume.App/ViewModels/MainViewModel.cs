@@ -41,7 +41,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private ObservableObject _page;
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasHeader), nameof(IsBook), nameof(BackText))]
+    [NotifyPropertyChangedFor(nameof(HasHeader), nameof(IsBook), nameof(ShowPanel), nameof(BackText))]
     private Step _step;
     [ObservableProperty] private string _bookTitle = "";
     [ObservableProperty] private string _bookAuthors = "";
@@ -51,6 +51,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Tela do livro: a página à direita e as ações no painel ao lado.</summary>
     public bool IsBook => Step == Step.Read;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPanel))]
+    private bool _panelOpen = true;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPanel))]
+    private bool _fullScreen;
+    public bool ShowPanel => IsBook && PanelOpen && !FullScreen;
     /// <summary>Barra fina, só com o caminho de volta, nas telas que ocupam a janela.</summary>
     public bool HasHeader => Step is Step.Import or Step.Organize or Step.Style;
     public string BackText => Step == Step.Import ? "‹ Meus livros" : "‹ Voltar ao livro";
@@ -117,7 +124,8 @@ public sealed partial class MainViewModel : ObservableObject
             pending switch { 0 => "", 1 => "1 sugestão de revisão", _ => $"{pending} sugestões de revisão" },
             automatic switch { 0 => "", 1 => "1 correção feita", _ => $"{automatic} correções feitas" },
         }.Where(t => t.Length > 0));
-        Page = new ReadViewModel(book, EpubSource ?? ProjectPath!, new ReadingStore(Store.Folder));
+        PanelOpen = Store.LoadSettings().PanelOpen;
+        Page = new ReadViewModel(this, book, EpubSource ?? ProjectPath!, new ReadingStore(Store.Folder));
         Step = Step.Read;
     }
 

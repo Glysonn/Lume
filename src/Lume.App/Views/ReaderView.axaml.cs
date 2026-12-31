@@ -1,13 +1,14 @@
 using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Lume.Core.Epub;
 using Lume.Core.Model;
 using Lume.Core.Reading;
 
 namespace Lume.App.Views;
 
-/// <summary>Pré-visualização que imita um e-reader. O HTML vem do nosso modelo, nunca do arquivo original.</summary>
+/// <summary>Mostra um capítulo: na leitura, ocupando o espaço todo; na edição, imitando um e-reader. O HTML vem do nosso modelo, nunca do arquivo original.</summary>
 public partial class ReaderView : UserControl
 {
     private sealed record Screenshape(string Name, int Width, int Height)
@@ -34,6 +35,15 @@ public partial class ReaderView : UserControl
     /// <summary>Script que leva ao lugar pedido assim que a página carregar.</summary>
     private string? _target;
 
+    private double _fraction;
+    private readonly DispatcherTimer _realign = new() { Interval = TimeSpan.FromMilliseconds(250) };
+
+    /// <summary>Modo de leitura: sem moldura, com os ajustes de <see cref="Prefs"/>.</summary>
+    public bool Reading { get; set; }
+    public ReadingPrefs Prefs { get; set; } = new();
+    /// <summary>"prev", "next", "full" ou "esc", vindos do teclado ou do clique dentro da página.</summary>
+    public event Action<string>? KeyAction;
+
     /// <summary>Avisa quando a página aberta muda, para lembrar onde parou.</summary>
     public event Action<Place>? PlaceChanged;
     private readonly string _file = Path.Combine(Path.GetTempPath(), $"lume-leitor-{Environment.ProcessId}-{Guid.NewGuid():N}.html");
@@ -59,6 +69,12 @@ public partial class ReaderView : UserControl
             Render();
         };
         Resize();
+        _realign.Tick += async (_, _) =>
+        {
+            _realign.Stop();
+            await Script(Align + Restore(_fraction));
+        };
+        SizeChanged += (_, _) => { if (Reading) { _realign.Stop(); _realign.Start(); } };
         AttachedToVisualTree += (_, _) => CreateWeb();
         DetachedFromVisualTree += (_, _) => { try { File.Delete(_file); } catch (IOException) { } };
     }
@@ -81,18 +97,30 @@ public partial class ReaderView : UserControl
             // o leitor só abre a própria página: nada de links para fora
             _web.NavigationStarted += (_, e) => { if (e.Request is { IsFile: false } uri && uri.Scheme != "about") e.Cancel = true; };
             _web.NewWindowRequested += (_, e) => e.Handled = true;
+            _web.WebMessageReceived += (_, e) =>
+            {
+                if (e.Body is "prev" or "next" or "full" or "esc") KeyAction?.Invoke(e.Body);
+            };
             _web.NavigationCompleted += async (_, _) =>
             {
+                if (Reading) await Script(Listen + Align);
                 if (_target is { } target) await Script(target);
                 else ScrollToBlock();
                 await Report();
             };
-            Screen.Child = _web;
+            if (Reading)
+            {
+                PreviewLayout.IsVisible = false;
+                Page.IsVisible = true;
+                Page.Child = _web;
+            }
+            else Screen.Child = _web;
             Render();
         }
         catch (Exception ex)
         {
-            Screen.Child = new TextBlock { Text = "O leitor não está disponível neste computador: " + ex.Message, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+            (Reading ? Page : Screen).IsVisible = true;
+            (Reading ? Page : Screen).Child = new TextBlock { Text = "O leitor não está disponível neste computador: " + ex.Message, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
         }
     }
 
@@ -121,12 +149,11 @@ public partial class ReaderView : UserControl
     public void ShowPlace(Book book, Place place)
     {
         if (book.Chapters.Count == 0) return;
-        var fraction = Math.Clamp(place.Fraction, 0, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
         var index = Math.Clamp(place.Chapter, 0, book.Chapters.Count - 1);
         // capítulo só com páginas removidas não tem o que mostrar: vai para o seguinte
         while (index < book.Chapters.Count - 1 && !book.Chapters[index].Blocks.Any(book.IsVisible)) index++;
         Open(book, index,
-            $"(function(){{var w=window.innerWidth;window.scrollTo(Math.floor({fraction}*document.documentElement.scrollWidth/w+0.02)*w,0);}})()");
+            Restore(place.Fraction));
     }
 
     /// <summary>Abre o capítulo, marca o trecho achado e vai para a página dele.</summary>
@@ -182,6 +209,7 @@ public partial class ReaderView : UserControl
         var parts = answer.Split('|', 2);
         if (!double.TryParse(parts[0], System.Globalization.CultureInfo.InvariantCulture, out var fraction) || !double.IsFinite(fraction)) return null;
         var snippet = parts.Length > 1 && parts[1].Length > 0 ? parts[1] : _chapter.Title;
+        _fraction = fraction;
         return (new Place(_book.Chapters.IndexOf(_chapter), fraction), snippet);
     }
 
@@ -195,8 +223,46 @@ public partial class ReaderView : UserControl
     {
         var page = await CurrentPage();
         change();
-        if (page is var (place, _) && _book is not null) _target = $"(function(){{var w=window.innerWidth;window.scrollTo(Math.floor({place.Fraction.ToString(System.Globalization.CultureInfo.InvariantCulture)}*document.documentElement.scrollWidth/w+0.02)*w,0);}})()";
+        if (page is var (place, _) && _book is not null) _target = Restore(place.Fraction);
         Render();
+    }
+
+    private static string Restore(double fraction) =>
+        $"(function(){{var w=window.innerWidth;window.scrollTo(Math.floor({Math.Clamp(fraction, 0, 1).ToString(System.Globalization.CultureInfo.InvariantCulture)}*document.documentElement.scrollWidth/w+0.02)*w,0);}})();";
+
+    /// <summary>Completa a largura da última página, para ela parar no lugar certo.</summary>
+    private const string Align = """
+        (function(){
+          document.querySelectorAll('.lume-fim').forEach(function(e){e.remove();});
+          var mark=document.createElement('span'); mark.className='lume-fim'; mark.style.display='block'; document.body.appendChild(mark);
+          var pages=Math.floor((mark.getBoundingClientRect().left+window.scrollX)/window.innerWidth)+1;
+          var end=document.createElement('div'); end.className='lume-fim';
+          end.style.cssText='position:absolute;top:0;width:1px;height:1px;left:'+(pages*window.innerWidth-1)+'px';
+          document.documentElement.appendChild(end);
+        })();
+        """;
+
+    /// <summary>Teclas e cliques nas laterais chegam ao app; o livro em si não roda script nenhum.</summary>
+    private const string Listen = """
+        (function(){
+          if(window.lumeOuvindo) return; window.lumeOuvindo=true;
+          var keys={ArrowLeft:'prev',PageUp:'prev',ArrowRight:'next',PageDown:'next',' ':'next',F11:'full',Escape:'esc'}, last=0;
+          document.addEventListener('keydown',function(e){var a=keys[e.key]; if(a){e.preventDefault(); invokeCSharpAction(a);}});
+          document.addEventListener('click',function(e){
+            if(String(window.getSelection())||e.target.closest('a')) return;
+            var x=e.clientX/window.innerWidth; if(x<0.2) invokeCSharpAction('prev'); else if(x>0.8) invokeCSharpAction('next');
+          });
+          document.addEventListener('wheel',function(e){e.preventDefault(); if(Date.now()-last<350||Math.abs(e.deltaY)<20) return; last=Date.now(); invokeCSharpAction(e.deltaY>0?'next':'prev');},{passive:false});
+        })();
+        """;
+
+    /// <summary>Aplica os ajustes de leitura sem recarregar a página.</summary>
+    public async void Apply(ReadingPrefs prefs)
+    {
+        Prefs = prefs;
+        var css = JsonSerializer.Serialize(Xhtml.Css(_book?.Style ?? new BookStyle()) + "\n" + prefs.Css());
+        var fraction = _fraction;
+        await Script($"(function(){{var s=document.querySelector('head style'); if(s) s.textContent={css};}})();" + Align + Restore(fraction));
     }
 
     private void Render()
@@ -211,6 +277,7 @@ public partial class ReaderView : UserControl
             mark { background: #e3a63a; color: #1d1d1b; }
             img { max-height: calc(100vh - 110px); }
             """;
+        if (Reading) css = Prefs.Css();
         try
         {
             // por arquivo, para capítulos com muitas imagens não estourarem o limite do navegador interno
@@ -222,7 +289,7 @@ public partial class ReaderView : UserControl
     }
 
     /// <summary>Vira a página; no começo ou no fim do capítulo, passa para o vizinho.</summary>
-    private async void Turn(int direction)
+    public async void Turn(int direction)
     {
         var edge = direction > 0 ? "window.scrollX >= document.documentElement.scrollWidth - window.innerWidth - 4" : "window.scrollX <= 4";
         var result = await Script($"(function(){{if({edge})return 'fim';window.scrollBy({{left: window.innerWidth * {direction}}});return 'ok';}})()");

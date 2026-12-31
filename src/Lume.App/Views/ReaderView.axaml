@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.ReaderView">
-  <DockPanel Margin="12">
+  <Panel>
+  <DockPanel x:Name="PreviewLayout" Margin="12">
     <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
         <ComboBox x:Name="Device" HorizontalAlignment="Stretch" />
@@ -19,4 +20,6 @@
       <Border x:Name="Screen" BorderBrush="{DynamicResource Linha}" BorderThickness="1" />
     </Viewbox>
   </DockPanel>
+  <Border x:Name="Page" IsVisible="False" />
+  </Panel>
 </UserControl>

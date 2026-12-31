@@ -69,3 +69,31 @@ public class ReadingTests
     public void Draft_links_carry_address_and_title() =>
         Assert.Equal("https://mail.google.com/mail/?view=cm&fs=1&to=a%40kindle.com&su=Meu%20livro", KindleMail.Gmail("a@kindle.com", "Meu livro"));
 }
+
+public class ComfortTests
+{
+    [Fact]
+    public void Blue_light_filter_takes_mostly_blue_and_brightness_darkens_everything()
+    {
+        Assert.Equal(((byte)255, (byte)255, (byte)255), new ReadingPrefs().Tint);
+        var warm = new ReadingPrefs { Warmth = 100 }.Tint;
+        Assert.True(warm.R == 255 && warm.G > warm.B && warm.B < 128);
+        var dim = new ReadingPrefs { Brightness = 50 }.Tint;
+        Assert.True(dim.R == dim.G && dim.G == dim.B && dim.R < 140);
+    }
+
+    [Fact]
+    public void Progress_counts_the_chapters_already_read()
+    {
+        var book = new Book
+        {
+            Chapters =
+            [
+                new Chapter { Blocks = [new Block { Text = new string('a', 3000) }] },
+                new Chapter { Blocks = [new Block { Text = new string('a', 1000) }] },
+            ]
+        };
+        Assert.Equal((0, 3), ReadingProgress.At(book, new Place(0, 0)));
+        Assert.Equal((88, 1), ReadingProgress.At(book, new Place(1, 0.5)));
+    }
+}
