@@ -25,6 +25,18 @@ public sealed class ReadingStore(string folder)
 
     public ReadingData Load(string book) => All().GetValueOrDefault(Path.GetFullPath(book)) ?? new();
 
+    /// <summary>Junta a posição e os marcadores de um caminho aos de outro, sem tirar nada de nenhum dos dois.</summary>
+    public void Copy(string from, string to)
+    {
+        var source = Load(from);
+        if (source.Last is null && source.Bookmarks.Count == 0) return;
+        var data = Load(to);
+        data.Last ??= source.Last;
+        data.Bookmarks = data.Bookmarks.Concat(source.Bookmarks).DistinctBy(b => b.Place)
+            .OrderBy(b => b.Place.Chapter).ThenBy(b => b.Place.Fraction).ToList();
+        Save(to, data);
+    }
+
     public void Save(string book, ReadingData data)
     {
         var all = All();
