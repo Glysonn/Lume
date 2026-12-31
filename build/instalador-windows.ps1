@@ -1,6 +1,6 @@
 ﻿# Gera o instalador do Windows em dist\instalador (não precisa do GitHub Actions).
-# Uso: powershell -ExecutionPolicy Bypass -File build\instalador-windows.ps1 -Versao 0.2.0
-param([string]$Versao = "0.3.0")
+# Uso: powershell -ExecutionPolicy Bypass -File build\instalador-windows.ps1 -Versao 0.4.0
+param([string]$Versao = "0.4.0")
 $ErrorActionPreference = "Stop"
 $raiz = Split-Path $PSScriptRoot -Parent
 $publicado = Join-Path $raiz "dist\app"
