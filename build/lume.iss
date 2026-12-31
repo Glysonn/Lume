@@ -16,7 +16,7 @@
 AppId={#Codigo}
 AppName={#Nome}
 AppVersion={#Versao}
-AppPublisher=Glysonn
+AppPublisher=Glyson Cavalcanti
 DefaultDirName={autopf}\Lume
 ; por usuário, sem pedir senha de administrador (a pessoa pode escolher instalar para todos)
 PrivilegesRequired=lowest

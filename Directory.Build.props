@@ -4,5 +4,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <InvariantGlobalization>false</InvariantGlobalization>
+    <Authors>Glyson Cavalcanti</Authors>
+    <Company>Glyson Cavalcanti</Company>
+    <Copyright>Copyright (c) 2026 Glyson Cavalcanti</Copyright>
   </PropertyGroup>
 </Project>

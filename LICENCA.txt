@@ -1,6 +1,6 @@
 ﻿LICENÇA DE USO DO LUME
 
-Copyright (c) 2026 Glysonn. Todos os direitos reservados.
+Copyright (c) 2026 Glyson Cavalcanti. Todos os direitos reservados.
 
 O Lume é licenciado, não vendido. Ao instalar ou usar o programa, você concorda com os termos
 abaixo. Se não concordar, não instale.
