@@ -31,5 +31,11 @@ Não pode parecer gerado por IA. Siga `docs/design.md` à risca.
 
 ## Situação (31/12/2026)
 - Design e logo (opção A, "Marcador") aprovados.
-- Plano das fases escrito, aguardando aprovação. Nenhum código ainda.
-- O protótipo `src/app.html` citado nos requisitos não está no repositório. Perguntar onde está.
+- Fases 1 a 4 programadas e testadas no Windows. Falta o retorno do dono.
+- Próximo: fase 5 (instaladores). Antes, avisar sobre minutos do Actions e app sem assinatura, e esperar o "ok".
+- Pendências que dependem do dono: testar com PDFs reais, testar no Mac, instalar Java para o `epubcheck`,
+  enviar o protótipo `src/app.html` (nunca esteve no repositório).
+
+## Comandos
+- `dotnet test`
+- `dotnet run --project src/Lume.App`

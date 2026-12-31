@@ -1,6 +1,6 @@
 # Plano das fases
 
-**Aguardando aprovação.**
+**Fases 1 a 4 programadas (31/12/2026), aguardando o teste do dono. Fase 5 não iniciada.**
 
 Solução: `Lume.Core` (conversão, EPUB, metadados, sem interface), `Lume.App` (Avalonia)
 e `Lume.Tests` (xUnit).
