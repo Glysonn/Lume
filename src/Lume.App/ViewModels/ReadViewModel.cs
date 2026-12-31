@@ -13,24 +13,20 @@ public sealed partial class ReadViewModel : ObservableObject
     private readonly ReadingStore _store;
     private readonly string _path;
     private readonly ReadingData _data;
-    private readonly Action _close;
     private List<SearchHit> _hits = [];
     private int _hit;
 
-    public ReadViewModel(Book book, string path, ReadingStore store, Action close)
+    public ReadViewModel(Book book, string path, ReadingStore store)
     {
         Book = book;
         _path = path;
         _store = store;
-        _close = close;
         _data = store.Load(path);
         Start = _data.Last;
         ListBookmarks();
     }
 
     public Book Book { get; }
-    public string Title => Book.Metadata.Title;
-    public string Authors => string.Join(", ", Book.Metadata.Authors);
     /// <summary>Onde a leitura parou da última vez.</summary>
     public Place? Start { get; }
     public ObservableCollection<BookmarkRow> Bookmarks { get; } = [];
@@ -51,7 +47,6 @@ public sealed partial class ReadViewModel : ObservableObject
         _store.Save(_path, _data);
     }
 
-    [RelayCommand] private void Close() => _close();
     [RelayCommand] private void ToggleSearch() => ShowSearch = !ShowSearch;
 
     partial void OnTermChanged(string value)

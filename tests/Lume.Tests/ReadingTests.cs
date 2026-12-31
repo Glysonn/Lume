@@ -51,6 +51,21 @@ public class ReadingTests
     public void Kindle_address_is_checked(string email, bool ok) => Assert.Equal(ok, KindleMail.IsAddress(email));
 
     [Fact]
+    public void Kindle_message_carries_the_book_as_attachment()
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            using var message = KindleSender.Message("a@gmail.com", "b@kindle.com", "Meu: livro", file);
+            Assert.Equal("b@kindle.com", Assert.Single(message.To).Address);
+            var attachment = Assert.Single(message.Attachments);
+            Assert.EndsWith(".epub", attachment.Name);
+            Assert.Equal("application/epub+zip", attachment.ContentType.MediaType);
+        }
+        finally { File.Delete(file); }
+    }
+
+    [Fact]
     public void Draft_links_carry_address_and_title() =>
         Assert.Equal("https://mail.google.com/mail/?view=cm&fs=1&to=a%40kindle.com&su=Meu%20livro", KindleMail.Gmail("a@kindle.com", "Meu livro"));
 }

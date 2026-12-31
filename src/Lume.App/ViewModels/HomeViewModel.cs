@@ -39,5 +39,5 @@ public sealed partial class HomeViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private Task OpenRecent(RecentRow row) => row.Status == "Lendo" ? _main.ContinueReading(row.Path) : _main.OpenCommand.ExecuteAsync(row.Path);
+    private Task OpenRecent(RecentRow row) => _main.OpenCommand.ExecuteAsync(row.Path);
 }

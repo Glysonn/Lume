@@ -18,7 +18,6 @@ public sealed partial class StyleViewModel : ObservableObject
     }
 
     public Book Book { get; }
-    public bool CanStyleText => _main.MetadataOnlySource is null;
     public bool HasPdf => Book.SourcePdfPath is { } p && File.Exists(p);
     private BookMetadata M => Book.Metadata;
 
@@ -66,7 +65,6 @@ public sealed partial class StyleViewModel : ObservableObject
     private void SetCover(byte[] data, string type)
     {
         Set(() => Book.CoverImageId = Book.AddImage(data, type));
-        _main.CoverChanged = true;
         LoadCover();
     }
 
@@ -100,7 +98,6 @@ public sealed partial class StyleViewModel : ObservableObject
     private void RemoveCover()
     {
         Set(() => Book.CoverImageId = null);
-        _main.CoverChanged = true;
         LoadCover();
     }
 }

@@ -12,12 +12,20 @@
           </Button>
           <TextBlock Text="{Binding BookTitle}" Classes="suave" FontStyle="Italic" FontFamily="{StaticResource Livro}" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" />
         </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+        <Panel Grid.Column="1">
+        <StackPanel IsVisible="{Binding IsEpub}" Orientation="Horizontal" Spacing="4">
+          <Button Classes="passo" Classes.atual="{Binding IsRead}" Content="Ler" Command="{Binding GoToCommand}" CommandParameter="Read" />
+          <Button Classes="passo" Classes.atual="{Binding IsOrganize}" Content="Texto" Command="{Binding GoToCommand}" CommandParameter="Organize" />
+          <Button Classes="passo" Classes.atual="{Binding IsStyle}" Content="Capa e dados" Command="{Binding GoToCommand}" CommandParameter="Style" />
+          <Button Classes="passo" Classes.atual="{Binding IsExport}" Content="Salvar" Command="{Binding GoToCommand}" CommandParameter="Export" />
+        </StackPanel>
+        <StackPanel IsVisible="{Binding IsPdfBook}" Orientation="Horizontal" Spacing="4">
           <Button Classes="passo" Classes.atual="{Binding IsImport}" Content="1  Importar" Command="{Binding GoToCommand}" CommandParameter="Import" />
           <Button Classes="passo" Classes.atual="{Binding IsOrganize}" Content="2  Organizar" Command="{Binding GoToCommand}" CommandParameter="Organize" />
           <Button Classes="passo" Classes.atual="{Binding IsStyle}" Content="3  Estilo" Command="{Binding GoToCommand}" CommandParameter="Style" />
           <Button Classes="passo" Classes.atual="{Binding IsExport}" Content="4  Exportar" Command="{Binding GoToCommand}" CommandParameter="Export" />
         </StackPanel>
+        </Panel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
           <TextBlock Text="{Binding SavedText}" Classes="suave" FontSize="12" VerticalAlignment="Center" />
           <Button Classes="plano" Content="Tema" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="Trocar entre claro e escuro" />

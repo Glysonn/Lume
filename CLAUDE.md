@@ -19,7 +19,8 @@ e leitor. C# / .NET 10, Avalonia, offline.
 - Nunca versionar PDFs, EPUBs ou capas de livros. Testes usam PDFs sintéticos gerados pelo próprio código.
 - Nunca apagar nem sobrescrever o PDF original.
 - Nada de correção silenciosa em caso duvidoso: vira "Sugestão de revisão".
-- Sem telemetria e sem rede. Busca online só no futuro, desligada por padrão.
+- Sem telemetria e sem rede. Busca online só no futuro, desligada por padrão. Única exceção, pedida pelo dono:
+  o envio ao Kindle por e-mail, opcional, que só usa a rede quando a pessoa clica em Enviar.
 - PDF e EPUB são arquivos não confiáveis: sanitizar HTML, leitor sem scripts e sem rede,
   ZIP protegido contra caminhos maliciosos.
 - Não remover DRM nem quebrar senhas. PDF com senha abre só com a senha informada pelo usuário.

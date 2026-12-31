@@ -97,6 +97,8 @@ public sealed class Book
     public List<Suggestion> Suggestions { get; set; } = [];
     public HashSet<int> RemovedPages { get; set; } = [];
     public string? SourcePdfPath { get; set; }
+    /// <summary>EPUB que está sendo editado, quando o livro não veio de um PDF.</summary>
+    public string? SourceEpubPath { get; set; }
     public int PageCount { get; set; }
     /// <summary>O que o editor não consegue preservar de um EPUB de fora.</summary>
     public List<string> ImportWarnings { get; set; } = [];

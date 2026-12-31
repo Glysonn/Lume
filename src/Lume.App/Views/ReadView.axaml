@@ -1,12 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.ReadView" x:DataType="vm:ReadViewModel">
   <DockPanel Background="{DynamicResource Mesa}">
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,*" Margin="12,10">
-      <Button Classes="plano" HorizontalAlignment="Left" Content="‹ Voltar" Command="{Binding CloseCommand}" />
-      <StackPanel Grid.Column="1" HorizontalAlignment="Center" MaxWidth="560">
-        <TextBlock HorizontalAlignment="Center" Text="{Binding Title}" FontFamily="{StaticResource Livro}" FontSize="16" TextTrimming="CharacterEllipsis" />
-        <TextBlock HorizontalAlignment="Center" Classes="suave" FontSize="12" Text="{Binding Authors}" />
-      </StackPanel>
-      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" Margin="12,6">
         <Button Classes="plano" Content="Buscar" Command="{Binding ToggleSearchCommand}" />
         <Button Classes="plano" Content="Marcar página" Command="{Binding AddBookmarkCommand}" />
         <Button Classes="plano" Content="Marcadores ▾">
@@ -35,8 +29,7 @@
             </Panel>
           </Flyout></Button.Flyout>
         </Button>
-      </StackPanel>
-    </Grid>
+    </StackPanel>
     <StackPanel DockPanel.Dock="Top" IsVisible="{Binding ShowSearch}" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,0,0,4">
       <TextBox x:Name="SearchBox" Width="260" PlaceholderText="Buscar no livro" Text="{Binding Term}">
         <TextBox.KeyBindings>

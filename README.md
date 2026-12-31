@@ -55,14 +55,20 @@ dotnet test
 4. **Estilo**: capa, dados do livro e aparência do texto.
 5. **Exportar**: Salvar como. O livro é conferido depois de salvo.
 
-Para um EPUB pronto, use **Abrir EPUB ou projeto** e escolha entre **ler**, editar o texto ou
-só a capa e os dados (neste caso o texto não muda e o padrão é salvar uma cópia).
+Um **EPUB** abre direto na leitura, com as abas **Ler**, **Texto**, **Capa e dados** e
+**Salvar**. Dá para salvar uma cópia ou por cima do original; neste caso o Lume guarda antes o
+arquivo antigo em `%LOCALAPPDATA%\Lume\originais`. Se só a capa e os dados mudaram, o texto e
+a aparência do livro ficam como estavam.
 
 No leitor há busca no livro (sem diferenciar acentos), marcadores, e cada livro reabre onde
-você parou. Livros abertos para ler aparecem nos recentes como "Lendo".
+você parou.
 
-Para mandar ao Kindle, salve o livro e clique em **Enviar ao Kindle**: o Lume abre o Gmail
-(ou o seu programa de e-mail) já endereçado e mostra o arquivo na pasta, para você anexar.
+**Enviar ao Kindle** guarda uma lista dos seus aparelhos (nome e e-mail de cada um) e oferece:
+
+- abrir o Gmail ou o programa de e-mail já endereçado, para você anexar o arquivo;
+- ou enviar direto pelo Lume (opcional), com o seu Gmail e uma
+  [senha de app](https://myaccount.google.com/apppasswords), que fica cifrada neste computador.
+
 O e-mail de origem precisa estar na lista de aprovados da sua conta da Amazon.
 
 Para testar sem tocar nos seus livros, aponte a variável `LUME_DADOS` para outra pasta.
@@ -73,8 +79,8 @@ Para testar sem tocar nos seus livros, aponte a variável `LUME_DADOS` para outr
 - PDF escaneado (só imagens) não é convertido.
 - A conferência do EPUB é a do próprio Lume. O `epubcheck` oficial ainda não foi rodado.
 - Remover uma página depois da conversão esconde os blocos que *começam* nela.
-- Ao editar o texto de um EPUB de outra origem, CSS, fontes, tabelas e listas não são mantidos
-  (o app avisa antes).
+- Ao mudar o texto de um EPUB de outra origem, CSS, fontes, tabelas e listas não são mantidos
+  (o app avisa na hora de salvar).
 - DRM não é removido.
 
 ## Estrutura
@@ -94,4 +100,5 @@ PdfPig (Apache-2.0); o instalador usa Velopack (MIT).
 
 ## Privacidade
 
+O Lume não usa a internet, a não ser quando você pede o envio ao Kindle.
 Repositório privado. PDFs, EPUBs e capas de livros nunca entram no Git.

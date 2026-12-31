@@ -8,10 +8,15 @@ namespace Lume.Core.Projects;
 
 public sealed record RecentProject(string Path, string Title, string Authors, string Status, DateTime Changed);
 
+public sealed record KindleDevice(string Name, string Email);
+
 public sealed class Settings
 {
     public string? LastExportFolder { get; set; }
-    public string? KindleEmail { get; set; }
+    public List<KindleDevice> Kindles { get; set; } = [];
+    public string? GmailAddress { get; set; }
+    /// <summary>Senha de app já cifrada pelo sistema; nunca em texto puro.</summary>
+    public string? GmailSecret { get; set; }
     public List<RecentProject> Recent { get; set; } = [];
 }
 
@@ -86,6 +91,12 @@ public sealed class ProjectStore(string folder)
     }
 
     public void SaveSettings(Settings settings) => Save(SettingsPath, JsonSerializer.SerializeToUtf8Bytes(settings, Json));
+
+    public void Forget(string path)
+    {
+        var settings = LoadSettings();
+        if (settings.Recent.RemoveAll(r => r.Path == path) > 0) SaveSettings(settings);
+    }
 
     public void Remember(string path, Book book, string status)
     {

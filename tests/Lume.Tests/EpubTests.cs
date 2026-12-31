@@ -171,6 +171,44 @@ public sealed class EpubTests : IDisposable
     }
 
     [Fact]
+    public void Saving_over_the_original_keeps_a_backup_and_leaves_the_text_alone_when_only_data_changed()
+    {
+        var path = File_("o.epub");
+        EpubWriter.Write(Sample(), path);
+        var before = File.ReadAllBytes(path);
+        var book = EpubReader.Read(path);
+        book.Metadata.Title = "Outro título";
+        Assert.False(EpubSave.TextChanged(book, path));
+
+        var backup = EpubSave.Save(book, path, path, File_("originais"));
+
+        Assert.Equal(before, File.ReadAllBytes(backup!));
+        Assert.Equal("Outro título", EpubReader.Read(path).Metadata.Title);
+        static Dictionary<string, string> Pages(string file)
+        {
+            using var zip = ZipFile.OpenRead(file);
+            return zip.Entries.Where(e => e.FullName.EndsWith(".xhtml")).ToDictionary(e => e.FullName, e => new StreamReader(e.Open()).ReadToEnd());
+        }
+        Assert.Equal(Pages(backup!), Pages(path));
+    }
+
+    [Fact]
+    public void Saving_a_copy_with_new_text_rewrites_the_book_and_leaves_the_original()
+    {
+        var path = File_("o2.epub");
+        EpubWriter.Write(Sample(), path);
+        var before = File.ReadAllBytes(path);
+        var book = EpubReader.Read(path);
+        book.AllBlocks.First(b => b.Type == Lume.Core.Model.BlockType.Paragraph).Text = "Frase nova.";
+        Assert.True(EpubSave.TextChanged(book, path));
+
+        Assert.Null(EpubSave.Save(book, path, File_("copia.epub"), File_("originais")));
+
+        Assert.Equal(before, File.ReadAllBytes(path));
+        Assert.Contains(EpubReader.Read(File_("copia.epub")).AllBlocks, b => b.Text == "Frase nova.");
+    }
+
+    [Fact]
     public void Foreign_epub_warns_and_drops_scripts()
     {
         var path = File_("f.epub");
