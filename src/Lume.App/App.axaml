@@ -59,6 +59,7 @@
     <DataTemplate DataType="vm:ImportViewModel"><v:ImportView /></DataTemplate>
     <DataTemplate DataType="vm:OrganizeViewModel"><v:OrganizeView /></DataTemplate>
     <DataTemplate DataType="vm:ReviewViewModel"><v:ReviewView /></DataTemplate>
+    <DataTemplate DataType="vm:ReadViewModel"><v:ReadView /></DataTemplate>
     <DataTemplate DataType="vm:StyleViewModel"><v:StyleView /></DataTemplate>
     <DataTemplate DataType="vm:ExportViewModel"><v:ExportView /></DataTemplate>
   </Application.DataTemplates>

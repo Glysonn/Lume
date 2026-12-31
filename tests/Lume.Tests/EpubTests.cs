@@ -113,6 +113,63 @@ public sealed class EpubTests : IDisposable
         Assert.Throws<InvalidDataException>(() => SafeZip.Read(ms));
     }
 
+    [Theory]
+    [InlineData("OEBPS/capitulo.xhtml", true)]
+    [InlineData("OEBPS/fonte.otf", false)]
+    public void Encrypted_content_is_refused_but_obfuscated_fonts_are_not(string target, bool drm)
+    {
+        var path = File_("e.epub");
+        EpubWriter.Write(Sample(), path);
+        using (var zip = ZipFile.Open(path, ZipArchiveMode.Update))
+        {
+            using var w = new StreamWriter(zip.CreateEntry("META-INF/encryption.xml").Open());
+            w.Write($"<encryption xmlns='urn:oasis:names:tc:opendocument:xmlns:container'><EncryptedData xmlns='http://www.w3.org/2001/04/xmlenc#'><CipherData><CipherReference URI='{target}'/></CipherData></EncryptedData></encryption>");
+        }
+        if (drm) Assert.Contains("DRM", Assert.Throws<InvalidDataException>(() => EpubReader.Read(path)).Message);
+        else Assert.NotEmpty(EpubReader.Read(path).Chapters);
+    }
+
+    /// <summary>Critério de pronto: comparar o texto do PDF com o do EPUB salvo e listar o que sumiu.</summary>
+    [Fact]
+    public void Saved_epub_keeps_all_the_text_of_the_pdf()
+    {
+        var pdf = new TestPdf()
+            .Line("Capítulo Um", 170, size: 16, gap: 30)
+            .Full("O barco encostou no cais quando a tarde já se apagava e An-", TestPdf.Indent).Line("tônio desceu (N. do T.: nome comum) com uma mala.")
+            .Line("— Quem vem lá? — perguntou a menina.", TestPdf.Indent)
+            .Save();
+        try
+        {
+            var pages = PdfExtractor.Extract(pdf);
+            var result = Converter.Convert(pages);
+            var path = File_("t.epub");
+            EpubWriter.Write(result.Book, path);
+            Assert.Empty(TextAudit.Missing(pages, EpubReader.Read(path), result.Removed));
+        }
+        finally { File.Delete(pdf); }
+    }
+
+    [Theory]
+    [InlineData("<small>Capítulo Um</small>O Farol")]
+    [InlineData("Capítulo Um<br/>O Farol")]
+    public void Heading_with_the_number_on_its_own_line_is_not_glued(string heading)
+    {
+        var path = File_("h.epub");
+        EpubWriter.Write(Sample(), path);
+        using (var zip = ZipFile.Open(path, ZipArchiveMode.Update))
+        {
+            var entry = zip.Entries.First(e => e.FullName.EndsWith(".xhtml") && !e.FullName.EndsWith("nav.xhtml") && Text(e).Contains("<h1"));
+            var changed = System.Text.RegularExpressions.Regex.Replace(Text(entry), "(<h1[^>]*>).*?</h1>", "$1" + heading + "</h1>");
+            var name = entry.FullName;
+            entry.Delete();
+            using var w = new StreamWriter(zip.CreateEntry(name).Open());
+            w.Write(changed);
+        }
+        Assert.Contains(EpubReader.Read(path).Chapters, c => c.Title == "Capítulo Um — O Farol");
+
+        static string Text(ZipArchiveEntry e) { using var r = new StreamReader(e.Open()); return r.ReadToEnd(); }
+    }
+
     [Fact]
     public void Foreign_epub_warns_and_drops_scripts()
     {

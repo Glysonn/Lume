@@ -12,7 +12,7 @@ using Lume.Core.Projects;
 
 namespace Lume.App.ViewModels;
 
-public enum Step { Home, Import, Organize, Style, Export }
+public enum Step { Home, Import, Organize, Style, Export, Read }
 
 public sealed partial class MainViewModel : ObservableObject
 {
@@ -45,7 +45,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _bookTitle = "";
     [ObservableProperty] private string _savedText = "";
 
-    public bool HasHeader => Step != Step.Home;
+    public bool HasHeader => Step is not (Step.Home or Step.Read);
     public bool IsImport => Step == Step.Import;
     public bool IsOrganize => Step == Step.Organize;
     public bool IsStyle => Step == Step.Style;
@@ -142,8 +142,13 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task OpenEpub(string path)
     {
         var book = await Task.Run(() => EpubReader.Read(path));
-        var choice = await Dialogs.Ask("Abrir EPUB", "O que você quer fazer com este livro?", "Cancelar", "Só capa e dados", "Editar o texto");
+        var choice = await Dialogs.Ask("Abrir EPUB", "O que você quer fazer com este livro?", "Cancelar", "Só capa e dados", "Editar o texto", "Ler");
         if (choice <= 0) return;
+        if (choice == 3)
+        {
+            Read(book);
+            return;
+        }
         if (choice == 1)
         {
             Start(book, null, path);
@@ -153,6 +158,15 @@ public sealed partial class MainViewModel : ObservableObject
                 "Ao editar o texto, o Lume não consegue manter:\n\n• " + string.Join("\n• ", book.ImportWarnings) + "\n\nO arquivo original não muda. Continuar?",
                 "Cancelar", "Continuar") != 1) return;
         Start(book, Store.NewProjectPath());
+    }
+
+    /// <summary>Só leitura: nada é salvo nem entra nos recentes.</summary>
+    public void Read(Book book)
+    {
+        Editor = null;
+        ProjectPath = null;
+        Step = Step.Read;
+        Page = new ReadViewModel(book, () => GoHomeCommand.Execute(null));
     }
 
     /// <summary>Passa a trabalhar com um livro: abre o editor (ou a tela de estilo).</summary>

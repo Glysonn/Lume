@@ -80,7 +80,7 @@ public static partial class EpubReader
                         var note = ((string?)e.Attribute("id") ?? "").Replace("note", "");
                         Add(BlockType.Footnote, NoteLabelRegex().Replace(Inline(e), ""), note);
                     }
-                    else if (name == "h1") Add(BlockType.ChapterTitle, Inline(e));
+                    else if (name == "h1") Add(BlockType.ChapterTitle, Heading(e));
                     else if (name is "h2" or "h3" or "h4" or "h5" or "h6") Add(BlockType.Subtitle, Inline(e));
                     else if (name == "p")
                     {
@@ -115,6 +115,24 @@ public static partial class EpubReader
         if (book.Chapters.Count == 0) throw new InvalidDataException("Não encontrei texto neste EPUB.");
         book.ImportWarnings = warnings.OrderBy(w => w).ToList();
         return book;
+    }
+
+    /// <summary>Título com o número numa linha própria ("Capítulo Um" sobre o nome) não pode voltar grudado.</summary>
+    private static string Heading(XElement element)
+    {
+        var text = Inline(element);
+        var first = element.Nodes().FirstOrDefault(n => n is not XText t || t.Value.Trim().Length > 0);
+        var number = first switch
+        {
+            XText t => SpacesRegex().Replace(t.Value, " ").Trim(),
+            XElement child => SpacesRegex().Replace(child.Value, " ").Trim(),
+            _ => ""
+        };
+        if (!ChapterNumberRegex().IsMatch(number) || !InlineMarkup.ToPlainText(text).StartsWith(number, StringComparison.Ordinal)) return text;
+        var at = text.IndexOf(number, StringComparison.Ordinal);
+        if (at < 0) return text;
+        var rest = text[(at + number.Length)..].TrimStart();
+        return rest.Length == 0 || rest[0] is '—' or '–' or '-' or ':' or '.' ? text : text[..(at + number.Length)] + " — " + rest;
     }
 
     private static string Inline(XElement element)
@@ -158,6 +176,8 @@ public static partial class EpubReader
         return Encoding.UTF8.GetBytes(text);
     }
 
+    [GeneratedRegex(@"^(?:cap[ií]tulo|parte|livro)\s+(?:\d+|[IVXLC]+|\p{L}+)$", RegexOptions.IgnoreCase)]
+    private static partial Regex ChapterNumberRegex();
     [GeneratedRegex(@"&[a-zA-Z]+;")]
     private static partial Regex EntityRegex();
     [GeneratedRegex(@"[ \t\r\n]+")]

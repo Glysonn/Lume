@@ -40,12 +40,22 @@ public sealed class EpubPackage
     public static EpubPackage Open(Stream stream)
     {
         var files = SafeZip.Read(stream);
-        if (files.ContainsKey("META-INF/rights.xml")) throw new InvalidDataException("Este EPUB tem proteção DRM. O Lume não abre arquivos protegidos.");
+        if (files.ContainsKey("META-INF/rights.xml") || files.ContainsKey("META-INF/license.lcpl") || HasEncryptedContent(files))
+            throw new InvalidDataException("Este EPUB tem proteção DRM. O Lume não abre arquivos protegidos.");
         if (!files.TryGetValue("META-INF/container.xml", out var container)) throw new InvalidDataException("Este arquivo não é um EPUB.");
         var opfPath = ParseXml(container).Descendants().FirstOrDefault(e => e.Name.LocalName == "rootfile")?.Attribute("full-path")?.Value;
         if (opfPath is null || !files.TryGetValue(opfPath, out var opf)) throw new InvalidDataException("EPUB sem o arquivo principal (OPF).");
         return new EpubPackage { Files = files, OpfPath = opfPath, Opf = ParseXml(opf) };
     }
+
+    private static bool HasEncryptedContent(IReadOnlyDictionary<string, byte[]> files) =>
+        files.TryGetValue("META-INF/encryption.xml", out var data)
+        && ParseXml(data).Descendants().Where(e => e.Name.LocalName == "EncryptedData").Any(e =>
+        {
+            var target = e.Descendants().FirstOrDefault(x => x.Name.LocalName == "CipherReference")?.Attribute("URI")?.Value ?? "";
+            return !(target.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) || target.EndsWith(".otf", StringComparison.OrdinalIgnoreCase)
+                     || target.EndsWith(".woff", StringComparison.OrdinalIgnoreCase) || target.EndsWith(".woff2", StringComparison.OrdinalIgnoreCase));
+        });
 
     public static XDocument ParseXml(byte[] data)
     {

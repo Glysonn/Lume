@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.ReadView" x:DataType="vm:ReadViewModel">
+  <DockPanel Background="{DynamicResource Mesa}">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,*" Margin="12,10">
+      <Button Classes="plano" HorizontalAlignment="Left" Content="‹ Voltar" Command="{Binding CloseCommand}" />
+      <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+        <TextBlock HorizontalAlignment="Center" Text="{Binding Title}" FontFamily="{StaticResource Livro}" FontSize="16" />
+        <TextBlock HorizontalAlignment="Center" Classes="suave" FontSize="12" Text="{Binding Authors}" />
+      </StackPanel>
+    </Grid>
+    <v:ReaderView x:Name="Reader" Width="520" />
+  </DockPanel>
+</UserControl>

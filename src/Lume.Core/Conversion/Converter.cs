@@ -318,7 +318,7 @@ public static partial class Converter
         {
             if (samePage && line.Source.Y - previous.Source.Y <= spacing * 1.35) return true;
             if (!EndsSentence(prev))
-                return char.IsLower(next[0]) || prev.EndsWith(',') || !next.StartsWith('—') && IsAllItalic(previous) == IsAllItalic(line);
+                return char.IsLower(next[0]) || prev.EndsWith(',') || !next.StartsWith('—') && prev != prev.ToUpperInvariant() && IsAllItalic(previous) == IsAllItalic(line);
             if (samePage) return false;
         }
         if (samePage && line.Source.Y - previous.Source.Y > line.Size * 2.1) return false;

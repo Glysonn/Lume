@@ -55,7 +55,7 @@ dotnet test
 4. **Estilo**: capa, dados do livro e aparência do texto.
 5. **Exportar**: Salvar como. O livro é conferido depois de salvo.
 
-Para um EPUB pronto, use **Abrir EPUB ou projeto** e escolha entre editar o texto ou
+Para um EPUB pronto, use **Abrir EPUB ou projeto** e escolha entre **ler**, editar o texto ou
 só a capa e os dados (neste caso o texto não muda e o padrão é salvar uma cópia).
 
 ## Limites conhecidos

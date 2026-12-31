@@ -29,6 +29,7 @@ public partial class ReaderView : UserControl
     private string? _block;
     private int _fontSize = 15;
     private bool _filling;
+    private bool _openAtEnd;
     private readonly string _file = Path.Combine(Path.GetTempPath(), $"lume-leitor-{Environment.ProcessId}-{Guid.NewGuid():N}.html");
 
     public ReaderView()
@@ -74,7 +75,13 @@ public partial class ReaderView : UserControl
             // o leitor só abre a própria página: nada de links para fora
             _web.NavigationStarted += (_, e) => { if (e.Request is { IsFile: false } uri && uri.Scheme != "about") e.Cancel = true; };
             _web.NewWindowRequested += (_, e) => e.Handled = true;
-            _web.NavigationCompleted += (_, _) => ScrollToBlock();
+            _web.NavigationCompleted += (_, _) =>
+            {
+                // voltando de capítulo, abre na última página
+                if (_openAtEnd) _ = Script("window.scrollTo(document.documentElement.scrollWidth, 0)");
+                else ScrollToBlock();
+                _openAtEnd = false;
+            };
             Screen.Child = _web;
             Render();
         }
@@ -91,7 +98,7 @@ public partial class ReaderView : UserControl
         _chapter = chapter;
         _block = blockId;
         _filling = true;
-        var entries = book.Chapters.Select(c => new Entry(c.Id, string.IsNullOrWhiteSpace(c.Title) ? "(sem título)" : c.Title)).ToList();
+        var entries = book.Chapters.Where(c => c.Id == chapter.Id || c.Blocks.Any(book.IsVisible)).Select(c => new Entry(c.Id, string.IsNullOrWhiteSpace(c.Title) ? "(sem título)" : c.Title)).ToList();
         Toc.ItemsSource = entries;
         Toc.SelectedItem = entries.FirstOrDefault(e => e.Id == chapter.Id);
         _filling = false;
@@ -120,7 +127,17 @@ public partial class ReaderView : UserControl
         catch (IOException) { }
     }
 
-    private void Turn(int direction) => _ = Script($"window.scrollBy({{left: window.innerWidth * {direction}}})");
+    /// <summary>Vira a página; no começo ou no fim do capítulo, passa para o vizinho.</summary>
+    private async void Turn(int direction)
+    {
+        var edge = direction > 0 ? "window.scrollX >= document.documentElement.scrollWidth - window.innerWidth - 4" : "window.scrollX <= 4";
+        var result = await Script($"(function(){{if({edge})return 'fim';window.scrollBy({{left: window.innerWidth * {direction}}});return 'ok';}})()");
+        if (result?.Contains("fim") != true || Toc.ItemsSource is not IEnumerable<Entry> entries) return;
+        var next = Toc.SelectedIndex + direction;
+        if (next < 0 || next >= entries.Count()) return;
+        _openAtEnd = direction < 0;
+        Toc.SelectedIndex = next;
+    }
 
     private void ScrollToBlock()
     {
@@ -128,10 +145,10 @@ public partial class ReaderView : UserControl
         _ = Script($"(function(){{var e=document.querySelector('[data-block=\"{id}\"]');if(!e)return;var x=e.getBoundingClientRect().left+window.scrollX;window.scrollTo(Math.floor(x/window.innerWidth)*window.innerWidth,0);}})()");
     }
 
-    private async Task Script(string code)
+    private async Task<string?> Script(string code)
     {
-        if (_web is null) return;
-        try { await _web.InvokeScript(code); }
-        catch (Exception) { /* a página ainda está carregando */ }
+        if (_web is null) return null;
+        try { return await _web.InvokeScript(code); }
+        catch (Exception) { return null; /* a página ainda está carregando */ }
     }
 }
