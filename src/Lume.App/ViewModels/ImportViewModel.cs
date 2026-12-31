@@ -14,6 +14,7 @@ public sealed partial class PageItem(int number) : ObservableObject
     public int Number { get; } = number;
     [ObservableProperty] private bool _included = true;
     [ObservableProperty] private Bitmap? _thumbnail;
+    [ObservableProperty] private string _note = "";
     public string Label => "Página " + Number;
 }
 
@@ -36,18 +37,22 @@ public sealed partial class ImportViewModel(MainViewModel main, string path) : O
     {
         try
         {
-            var count = await Task.Run(() =>
+            var (count, notices) = await Task.Run(() =>
             {
                 var options = new ParsingOptions();
                 if (Password.Length > 0) options.Password = Password;
                 using var doc = PdfDocument.Open(path, options);
-                return doc.NumberOfPages;
+                var found = Enumerable.Range(1, doc.NumberOfPages)
+                    .Where(n => n <= 8 || n > doc.NumberOfPages - 4)
+                    .Where(n => Converter.IsDistributorNotice(doc.GetPage(n).Text)).ToHashSet();
+                return (doc.NumberOfPages, found);
             });
             NeedsPassword = false;
             IsReady = true;
             Message = count == 1 ? "1 página. Desmarque o que não faz parte do livro." : $"{count} páginas. Desmarque o que não faz parte do livro.";
             Pages.Clear();
-            for (var i = 1; i <= count; i++) Pages.Add(new PageItem(i));
+            for (var i = 1; i <= count; i++)
+                Pages.Add(notices.Contains(i) ? new PageItem(i) { Included = false, Note = "Aviso de quem distribuiu" } : new PageItem(i));
             _ = LoadThumbnails();
         }
         catch (PdfDocumentEncryptedException)
@@ -90,7 +95,8 @@ public sealed partial class ImportViewModel(MainViewModel main, string path) : O
             var book = result.Book;
             // páginas desmarcadas ficam guardadas e podem voltar depois
             book.RemovedPages.UnionWith(excluded);
-            if (await Pdf.RenderPng(path, Pages.FirstOrDefault(p => p.Included)?.Number ?? 1, 150, password) is { } cover)
+            if (excluded.Contains(1)) book.CoverImageId = null;
+            if (book.CoverImageId is null && await Pdf.RenderPng(path, Pages.FirstOrDefault(p => p.Included)?.Number ?? 1, 150, password) is { } cover)
                 book.CoverImageId = book.AddImage(cover, "image/png");
             if (result.Lost.Count > 0)
                 await main.Dialogs.Ask("Confira o texto", $"{result.Lost.Count} trecho(s) do PDF não apareceram no livro:\n\n" + string.Join("\n", result.Lost.Take(12)), "Entendi");

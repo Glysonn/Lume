@@ -93,13 +93,18 @@ public sealed partial class OrganizeViewModel : ObservableObject
         var chapterId = Chapter?.Id;
         var selected = Selected.Select(b => b.Id).ToHashSet();
         Chapters.Clear();
-        foreach (var c in Book.Chapters) Chapters.Add(new ChapterItem(c.Id, c.Title, c.Blocks.Count));
+        // capítulos só com páginas removidas não aparecem (voltam se a página voltar)
+        foreach (var c in Book.Chapters.Where(c => c.Blocks.Count == 0 || c.Blocks.Any(Book.IsVisible)))
+            Chapters.Add(new ChapterItem(c.Id, c.Title, c.Blocks.Count(Book.IsVisible)));
         Chapter = Chapters.FirstOrDefault(c => c.Id == chapterId) ?? Chapters.FirstOrDefault();
         _refreshing = false;
         LoadBlocks();
         foreach (var b in Blocks.Where(b => selected.Contains(b.Id) && !Selected.Contains(b)).ToList()) Selected.Add(b);
-        var pending = Book.Suggestions.Count(s => s.State == SuggestionState.Pending);
-        PendingText = pending switch { 0 => "Nenhuma sugestão pendente", 1 => "1 sugestão de revisão", _ => $"{pending} sugestões de revisão" };
+        var listed = Book.Suggestions.Where(s => !Book.RemovedPages.Contains(s.Page)).ToList();
+        var pending = listed.Count(s => s.State == SuggestionState.Pending);
+        var automatic = listed.Count(s => s.Automatic && s.State == SuggestionState.Accepted);
+        PendingText = pending switch { 0 => "Nenhuma sugestão pendente", 1 => "1 sugestão de revisão", _ => $"{pending} sugestões de revisão" }
+            + (automatic > 0 ? $" · {automatic} correções" : "");
         foreach (var p in Pages) p.Included = !Book.RemovedPages.Contains(p.Number);
         UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();

@@ -19,9 +19,20 @@ public static partial class Converter
         var pages = PdfExtractor.Extract(path, password, excludedPages, read, ct);
         var result = Convert(pages, progress, ct);
         result.Book.SourcePdfPath = path;
-        result.Book.Metadata.Title = Path.GetFileNameWithoutExtension(path);
+        var name = CopyNumberRegex().Replace(Path.GetFileNameWithoutExtension(path), "").Trim();
+        var parts = name.Split(" -- ", 2, StringSplitOptions.TrimEntries);
+        result.Book.Metadata.Title = parts[0];
+        if (parts.Length == 2) result.Book.Metadata.Authors = [parts[1]];
         return result;
     }
+
+    [GeneratedRegex(@"\s*\(\d{1,2}\)$")]
+    private static partial Regex CopyNumberRegex();
+
+    /// <summary>Páginas de aviso que quem distribui o arquivo acrescenta antes do livro.</summary>
+    public static bool IsDistributorNotice(string pageText) => DistributorRegex().IsMatch(pageText);
+    [GeneratedRegex(@"DADOS\s*DE\s*ODINRIGHT|Converted\s*by\s*ePub\s*to\s*PDF", RegexOptions.IgnoreCase)]
+    private static partial Regex DistributorRegex();
 
     private sealed class Relay(Action<(int Done, int Total)> report) : IProgress<(int Done, int Total)>
     {
@@ -47,7 +58,8 @@ public static partial class Converter
         var body = lines.Where(l => Math.Abs(l.Size - bodySize) < 0.6).ToList();
         // páginas pares e ímpares costumam ter margens diferentes
         var margins = new[] { 0, 1 }.Select(parity => Margins(body.Where(l => l.Page % 2 == parity).ToList() is { Count: > 4 } side ? side : body)).ToArray();
-        var vocabulary = TextRules.Vocabulary(lines.Select(l => InlineMarkup.ToPlainText(l.Text).TrimEnd('-')));
+        var words = lines.Select(l => InlineMarkup.ToPlainText(l.Text).TrimEnd('-')).ToList();
+        var vocabulary = TextRules.Vocabulary(words);
 
         var footnotes = ExtractFootnotes(pages, lines, bodySize);
 
@@ -65,6 +77,14 @@ public static partial class Converter
             chapter.Blocks.Add(current);
             current = null;
         }
+
+        if (pages[0] is { Number: 1, Lines.Count: 0, Images.Count: 1 })
+        {
+            var cover = images[1].Dequeue();
+            book.CoverImageId = book.AddImage(cover.Data, cover.MediaType);
+        }
+
+        var spacing = LineSpacingOf(lines);
 
         void FlushImages(int page, double untilY)
         {
@@ -85,6 +105,7 @@ public static partial class Converter
             chapter.Blocks.Add(new Block { Type = BlockType.ChapterTitle, Text = InlineMarkup.Escape(title), SourcePage = page });
         }
 
+        var notices = pages.Where(p => IsDistributorNotice(string.Join(" ", p.Lines.Select(l => l.Text)))).Select(p => p.Number).ToHashSet();
         var lastPage = 0;
         for (var i = 0; i < lines.Count; i++)
         {
@@ -92,6 +113,14 @@ public static partial class Converter
             var line = lines[i];
             if (line.Page != lastPage)
             {
+                // o livro não continua dentro do capítulo do aviso de quem distribuiu
+                if (notices.Contains(lastPage) && !notices.Contains(line.Page))
+                {
+                    Close();
+                    if (chapter.Blocks.Count > 0) book.Chapters.Add(chapter);
+                    chapter = new Chapter { Title = "Início" };
+                    previous = null;
+                }
                 if (lastPage != 0) FlushImages(lastPage, double.MaxValue);
                 for (var p = lastPage + 1; p < line.Page; p++) FlushImages(p, double.MaxValue);
                 lastPage = line.Page;
@@ -114,22 +143,21 @@ public static partial class Converter
             if (isHeading)
             {
                 var title = plain;
-                // título em duas linhas: "Capítulo Quatro" + nome
-                while (i + 1 < lines.Count && lines[i + 1] is var next && next.Page == line.Page
-                       && next.Source.Y - lines[i].Source.Y < line.Size * 3
+                // título em duas linhas: "Capítulo Quatro" + nome, às vezes na página seguinte
+                while (i + 1 < lines.Count && lines[i + 1] is var next
                        && InlineMarkup.ToPlainText(next.Text).Trim() is { Length: > 0 and < 70 } name
                        && !name.EndsWith('.')
-                       && (next.Size >= bodySize * 1.15 || IsCentered(next, margins[next.Page % 2].Left)))
+                       && IsTitleContinuation(lines[i], next, title, name, bodySize, margins[next.Page % 2].Left))
                 {
-                    title += (ChapterNumberOnlyRegex().IsMatch(title) ? " — " : " ") + name;
+                    title = ChapterNumberOnlyRegex().IsMatch(title) ? title + " — " + TitleCase(name) : title + " " + name;
                     i++;
                 }
-                StartChapter(title, line.Page);
+                StartChapter(TitleCase(title), line.Page);
                 previous = null;
                 continue;
             }
 
-            if (current is not null && previous is not null && Continues(previous, line, leftMargin, rightMargin, bodySize))
+            if (current is not null && previous is not null && Continues(previous, line, leftMargin, rightMargin, spacing))
             {
                 Append(current, line.Text, vocabulary, suggestions);
             }
@@ -148,9 +176,10 @@ public static partial class Converter
         if (chapter.Blocks.Count > 0) book.Chapters.Add(chapter);
 
         progress?.Report(("Encontrar capítulos e notas", 85));
+        NormalizeSpacedDashes(book);
         MoveTranslatorNotes(book, footnotes.Count);
         AttachFootnotes(book, footnotes);
-        AddSuggestions(book, vocabulary, suggestions);
+        AddSuggestions(book, words, vocabulary, suggestions);
         book.Suggestions = suggestions;
 
         progress?.Report(("Conferir se nenhum texto se perdeu", 95));
@@ -189,12 +218,24 @@ public static partial class Converter
                         || inToc && tocLines >= 2;
             inToc = isToc;
 
-            foreach (var line in page.Lines)
+            var tocFrom = 0;
+            var tocTo = -1;
+            if (isToc)
             {
+                var all = page.Lines.ToList();
+                var title = all.FindIndex(l => TocTitleRegex().IsMatch(l.Text.Trim()));
+                tocFrom = title >= 0 ? title : 0;
+                tocTo = all.FindLastIndex(l => TocEntryRegex().IsMatch(l.Text));
+            }
+
+            for (var index = 0; index < page.Lines.Count; index++)
+            {
+                var line = page.Lines[index];
                 var text = line.Text.Trim();
                 if (text.Length == 0) continue;
                 string? reason = null;
-                if (isToc) reason = "sumário antigo";
+                if (isToc && index >= tocFrom && index <= tocTo) reason = "sumário antigo";
+                else if (ConverterMarkRegex().IsMatch(text)) reason = "marca do conversor";
                 else if (InMargin(page, line) && PageNumberRegex().IsMatch(text)) reason = "número de página";
                 else if (InMargin(page, line) && repeated.Contains(Key(text))) reason = "cabeçalho ou rodapé";
 
@@ -227,7 +268,45 @@ public static partial class Converter
     private static bool EndsSentence(string plain) =>
         plain.TrimEnd().TrimEnd('"', '”', '’', ')', ']').LastOrDefault() is '.' or '!' or '?' or '…' or ':';
 
-    private static bool Continues(Line previous, Line line, double left, double right, double bodySize)
+    /// <summary>Distância normal entre linhas, quando o livro separa parágrafos por espaço em branco (senão 0).</summary>
+    private static double LineSpacingOf(List<Line> lines)
+    {
+        var gaps = lines.Zip(lines.Skip(1)).Where(p => p.First.Page == p.Second.Page)
+            .Select(p => Math.Round(p.Second.Source.Y - p.First.Source.Y)).Where(g => g > 0).ToList();
+        if (gaps.Count < 20) return 0;
+        var usual = gaps.GroupBy(g => g).OrderByDescending(g => g.Count()).First().Key;
+        var wide = gaps.Count(g => g > usual * 1.5 && g < usual * 2.6);
+        var left = lines.Min(l => l.Source.Left);
+        var indented = lines.Count(l => l.Source.Left > left + 8 && l.Source.Left < left + 60);
+        return wide > gaps.Count * 0.12 && indented < lines.Count * 0.05 ? usual : 0;
+    }
+
+    private static bool IsTitleContinuation(Line current, Line next, string title, string name, double bodySize, double leftMargin)
+    {
+        var numberOnly = ChapterNumberOnlyRegex().IsMatch(title);
+        if (next.Page != current.Page)
+            return numberOnly && next.Page == current.Page + 1 && next.Size >= bodySize * 1.25;
+        if (next.Source.Y - current.Source.Y >= current.Size * 3) return false;
+        return next.Size >= bodySize * 1.15 || IsCentered(next, leftMargin)
+               || numberOnly && (next.Source.Spans.All(s => s.Bold || s.Text.Trim().Length == 0) || name == name.ToUpperInvariant());
+    }
+
+    private static readonly HashSet<string> SmallWords = ["a", "o", "as", "os", "de", "do", "da", "dos", "das", "e", "em", "no", "na", "nos", "nas", "um", "uma", "para", "por", "com", "ao", "à"];
+
+    /// <summary>"A CASA DO LAGO" vira "A Casa do Lago". Títulos já em caixa mista ficam como estão.</summary>
+    private static string TitleCase(string title)
+    {
+        if (title != title.ToUpperInvariant()) return title;
+        var words = title.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 0; i < words.Length; i++)
+            if (i == 0 || words[i - 1] == "—" || !SmallWords.Contains(words[i]))
+                words[i] = char.ToUpperInvariant(words[i][0]) + words[i][1..];
+        return string.Join(' ', words);
+    }
+
+    private static bool IsAllItalic(Line line) => line.Source.Spans.All(s => s.Italic || s.Text.Trim().Length == 0);
+
+    private static bool Continues(Line previous, Line line, double left, double right, double spacing)
     {
         var prev = InlineMarkup.ToPlainText(previous.Text).TrimEnd();
         var next = InlineMarkup.ToPlainText(line.Text).TrimStart();
@@ -235,6 +314,13 @@ public static partial class Converter
         if (prev.EndsWith('-')) return true;
         if (Math.Abs(previous.Size - line.Size) > 1) return false;
         var samePage = previous.Page == line.Page;
+        if (spacing > 0)
+        {
+            if (samePage && line.Source.Y - previous.Source.Y <= spacing * 1.35) return true;
+            if (!EndsSentence(prev))
+                return char.IsLower(next[0]) || prev.EndsWith(',') || !next.StartsWith('—') && IsAllItalic(previous) == IsAllItalic(line);
+            if (samePage) return false;
+        }
         if (samePage && line.Source.Y - previous.Source.Y > line.Size * 2.1) return false;
         var indented = line.Source.Left > left + 8;
         if (!EndsSentence(prev))
@@ -324,6 +410,13 @@ public static partial class Converter
         foreach (var b in book.AllBlocks) b.Text = b.Text.Replace("\u0001", "");
     }
 
+    /// <summary>Hífen solto entre espaços, em português, é travessão.</summary>
+    private static void NormalizeSpacedDashes(Book book)
+    {
+        foreach (var block in book.AllBlocks.Where(b => b.Type is not (BlockType.Image or BlockType.Separator)))
+            block.Text = GluedDashRegex().Replace(SpacedHyphenRegex().Replace(block.Text, " —"), "— ");
+    }
+
     /// <summary>"(N. do T.: ...)" no meio do parágrafo vira nota de rodapé.</summary>
     private static void MoveTranslatorNotes(Book book, int firstFree)
     {
@@ -336,52 +429,118 @@ public static partial class Converter
                 {
                     var id = (next++).ToString();
                     var note = m.Groups["a"].Success ? m.Groups["a"].Value : m.Groups["b"].Value;
+                    if (m.Groups["c"].Success) note = m.Groups["c"].Value.Trim().TrimEnd('.', ';', ',', '*') + ". (N. do T.)";
+                    // itálico que começava ou terminava fora dos parênteses ficaria sem par
+                    if (note.Count(ch => ch == '*') % 2 != 0) note = note.Replace("*", "");
                     chapter.Blocks.Add(new Block { Type = BlockType.Footnote, NoteId = id, Text = note.Trim(), SourcePage = block.SourcePage });
                     return "[^\u0001" + id + "]";
                 });
             }
     }
 
-    private static void AddSuggestions(Book book, HashSet<string> vocabulary, List<Suggestion> suggestions)
+    private static void AddSuggestions(Book book, List<string> words, HashSet<string> vocabulary, List<Suggestion> suggestions)
     {
-        foreach (var block in book.AllBlocks.Where(b => b.Type is not (BlockType.Image or BlockType.Separator)))
+        var counts = words.SelectMany(t => TextRules.WordRegex().Matches(t).Select(m => m.Value.ToLowerInvariant()))
+            .GroupBy(w => w).ToDictionary(g => g.Key, g => g.Count());
+        var blocks = book.AllBlocks.Where(b => b.Type is not (BlockType.Image or BlockType.Separator)).ToList();
+
+        Suggestion New(Block block, SuggestionKind kind, string before, string after, int at)
         {
             var plain = InlineMarkup.ToPlainText(block.Text);
-
-            void Add(SuggestionKind kind, string before, string after, int at)
+            var from = Math.Clamp(at - 30, 0, plain.Length);
+            var suggestion = new Suggestion
             {
-                var from = Math.Max(0, at - 30);
-                suggestions.Add(new Suggestion
-                {
-                    Kind = kind, BlockId = block.Id, Page = block.SourcePage, Before = before, After = after,
-                    Context = plain.Substring(from, Math.Min(plain.Length - from, before.Length + 60))
-                });
+                Kind = kind, BlockId = block.Id, Page = block.SourcePage, Before = before, After = after, Offset = at,
+                Context = plain.Substring(from, Math.Min(plain.Length - from, before.Length + 60))
+            };
+            suggestions.Add(suggestion);
+            return suggestion;
+        }
+
+        // um PDF com muitas palavras partidas no meio da linha repete o mesmo defeito: aí dá para corrigir com segurança
+        var hyphenated = blocks.SelectMany(b => TextRules.InnerHyphenRegex().Matches(InlineMarkup.ToPlainText(b.Text))
+            .Select(m => (Block: b, Match: m))).ToList();
+        var systematic = hyphenated.Count(h => h.Match.Groups[2].Length > 0 || vocabulary.Contains(h.Match.Groups[1].Value + h.Match.Groups[3].Value)) >= 5;
+
+        foreach (var (block, m) in hyphenated)
+        {
+            var (left, right) = (m.Groups[1].Value, m.Groups[3].Value);
+            var joined = left + right;
+            var spaced = m.Groups[2].Length > 0;
+            var known = vocabulary.Contains(joined);
+            var compound = TextRules.IsCompound(left, right, vocabulary);
+            var fragments = !vocabulary.Contains(left) || !vocabulary.Contains(right);
+
+            if (systematic && !compound && (known || fragments))
+            {
+                var at = block.Text.IndexOf(m.Value, StringComparison.Ordinal);
+                if (at < 0) continue;
+                var done = New(block, SuggestionKind.BrokenWord, m.Value, joined, at);
+                block.Text = block.Text[..at] + joined + block.Text[(at + m.Value.Length)..];
+                (done.State, done.Automatic) = (SuggestionState.Accepted, true);
+            }
+            // "tornou-se" e "arco-íris" ficam quietos
+            else if (known || spaced && !(counts.GetValueOrDefault(left.ToLowerInvariant()) > 1 && counts.GetValueOrDefault(right.ToLowerInvariant()) > 1))
+                New(block, SuggestionKind.BrokenWord, m.Value, joined, m.Index);
+        }
+
+        // falas que perderam o travessão e viraram itálico
+        var italic = blocks.Where(b => b.Type == BlockType.Paragraph && IsItalicWithoutDash(b.Text)).ToList();
+        var evident = italic.Where(b => HasSpeechMark(InlineMarkup.ToPlainText(b.Text))).ToList();
+        var pattern = evident.Count >= 8 && evident.Count * 3 >= italic.Count;
+        foreach (var block in pattern ? italic : evident)
+        {
+            var before = block.Text;
+            var after = "— " + ItalicMarkRegex().Replace(before, "");
+            var suggestion = New(block, SuggestionKind.MissingDash, before, after, 0);
+            if (!pattern) continue;
+            block.Text = after;
+            (suggestion.State, suggestion.Automatic) = (SuggestionState.Accepted, true);
+        }
+
+        // no mesmo livro, falas sem itálico também perdem o travessão: "Claro — disse a menina"
+        if (pattern)
+            foreach (var block in blocks.Where(b => b.Type == BlockType.Paragraph))
+            {
+                var plain = InlineMarkup.ToPlainText(block.Text);
+                if (plain.Length == 0 || plain[0] is '—' or '"' or '“' || !TextRules.DialogueTagRegex().IsMatch(plain)) continue;
+                var done = New(block, SuggestionKind.MissingDash, block.Text, "— " + block.Text, 0);
+                block.Text = done.After;
+                (done.State, done.Automatic) = (SuggestionState.Accepted, true);
             }
 
-            foreach (Match m in TextRules.InnerHyphenRegex().Matches(plain))
-            {
-                var joined = m.Groups[1].Value + m.Groups[3].Value;
-                var spaced = m.Groups[2].Value.Length > 0;
-                // "tornou-se" e "arco-íris" ficam quietos: só o que forma palavra conhecida ou tem espaço
-                var known = vocabulary.Contains(joined);
-                if (spaced || known) Add(SuggestionKind.BrokenWord, m.Value, joined, m.Index);
-            }
-
-            if (block.Type == BlockType.Paragraph && block.Text.StartsWith('*') && !block.Text.StartsWith("**")
-                && block.Text.EndsWith('*') && !plain.StartsWith('—') && TextRules.SpeechVerbRegex().Match(plain) is { Success: true })
-                Add(SuggestionKind.MissingDash, block.Text, "— " + block.Text.Trim('*'), 0);
-
-            foreach (var (before, after) in TextRules.ReadingErrors(plain, vocabulary))
-                Add(SuggestionKind.ReadingError, before, after, plain.IndexOf(before, StringComparison.Ordinal));
+        foreach (var block in blocks)
+        {
+            var plain = InlineMarkup.ToPlainText(block.Text);
+            foreach (var (before, after) in TextRules.ReadingErrors(plain, counts))
+                New(block, SuggestionKind.ReadingError, before, after, plain.IndexOf(before, StringComparison.Ordinal));
         }
     }
 
+    private static bool IsItalicWithoutDash(string text)
+    {
+        var runs = InlineMarkup.Parse(text).Where(r => r.NoteRef is null && r.Text.Trim().Length > 0).ToList();
+        if (runs.Count == 0 || runs.Any(r => !r.Italic || r.Bold)) return false;
+        return runs[0].Text.TrimStart()[0] is not ('—' or '"' or '“' or '(' or '*');
+    }
+
+    private static bool HasSpeechMark(string plain) => plain.Contains(" — ") || TextRules.SpeechVerbRegex().IsMatch(plain);
+
     [GeneratedRegex(@"^\s*(?:\*\s*){3,}$|^\s*(?:⁂|~{1,3}|[•◆]\s*[•◆]\s*[•◆])\s*$")]
     private static partial Regex SeparatorRegex();
-    [GeneratedRegex(@"^(?:cap[ií]tulo|parte|livro)\s+[\p{L}\d]+|^(?:pr[óo]logo|ep[íi]logo|pref[áa]cio|introdu[çc][ãa]o)$", RegexOptions.IgnoreCase)]
+    private const string ChapterNumber = @"(?:\d+|[IVXLC]+|um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte(?:\s+e\s+\w+)?|trinta(?:\s+e\s+\w+)?|primeir[oa]|segund[oa]|terceir[oa]|quart[oa]|quint[oa]|sext[oa]|s[ée]tim[oa]|oitav[oa]|non[oa]|d[ée]cim[oa]|final|[úu]ltim[oa])";
+    [GeneratedRegex(@"^(?:cap[ií]tulo|parte|livro)\s+" + ChapterNumber + @"(?:\s*$|\s*[-–—:.]\s*\S.*$)|^(?:pr[óo]logo|ep[íi]logo|pref[áa]cio|introdu[çc][ãa]o)$", RegexOptions.IgnoreCase)]
     private static partial Regex ChapterRegex();
-    [GeneratedRegex(@"^(?:cap[ií]tulo|parte|livro)\s+[\p{L}\d-]+$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(?:cap[ií]tulo|parte|livro)\s+" + ChapterNumber + "$", RegexOptions.IgnoreCase)]
     private static partial Regex ChapterNumberOnlyRegex();
+    [GeneratedRegex(@"^converted by \S+$", RegexOptions.IgnoreCase)]
+    private static partial Regex ConverterMarkRegex();
+    [GeneratedRegex(@" -(?= |$)")]
+    private static partial Regex SpacedHyphenRegex();
+    [GeneratedRegex(@"(?<= )—(?=\p{L})")]
+    private static partial Regex GluedDashRegex();
+    [GeneratedRegex(@"(?<![\\*])\*(?!\*)")]
+    private static partial Regex ItalicMarkRegex();
     [GeneratedRegex(@"\d+")]
     private static partial Regex DigitsRegex();
     [GeneratedRegex(@"(?:\.\s?){4,}\s*\d+\s*$|…{2,}\s*\d+\s*$")]
@@ -398,6 +557,6 @@ public static partial class Converter
     private static partial Regex StartWordRegex();
     [GeneratedRegex(@"^\s*(\d{1,3})[\s\.\)]+(.+)$")]
     private static partial Regex FootnoteStartRegex();
-    [GeneratedRegex(@"\s*(?:\((?:N\.\s?(?:do|da)?\s?T\.?|Nota d[oa] [Tt]radutora?)\s*[:\-–—]?\s*(?<a>(?:[^()]|\([^()]*\))+)\)|\\?\[(?:N\.\s?(?:do|da)?\s?T\.?|Nota d[oa] [Tt]radutora?)\s*[:\-–—]?\s*(?<b>[^\]]+)\])")]
+    [GeneratedRegex(@"\s*(?:\((?:N\.\s?(?:do|da)?\s?T\.?|Nota d[oa] [Tt]radutora?)\s*[:\-–—]?\s*(?<a>(?:[^()]|\([^()]*\))+)\)|\\?\[(?:N\.\s?(?:do|da)?\s?T\.?|Nota d[oa] [Tt]radutora?)\s*[:\-–—]?\s*(?<b>[^\]]+)\]|\((?<c>[^()]{8,}?)[\s*.;,\-–—]*N\.\s?do\s?T\.?\*?\))")]
     private static partial Regex TranslatorNoteRegex();
 }

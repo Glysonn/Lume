@@ -14,6 +14,8 @@ public sealed partial class SuggestionItem(Suggestion s) : ObservableObject
     public string Context { get; } = s.Context;
     public string Before { get; } = InlineMarkup.ToPlainText(s.Before);
     public string After { get; } = InlineMarkup.ToPlainText(s.After);
+    public bool IsAutomatic { get; } = s.State == SuggestionState.Accepted;
+    public bool IsPending => !IsAutomatic;
     [ObservableProperty] private bool _isChecked;
 }
 
@@ -38,12 +40,19 @@ public sealed partial class ReviewViewModel : ObservableObject
     private void Refresh()
     {
         Items.Clear();
-        foreach (var s in _editor.Book.Suggestions.Where(s => s.State == SuggestionState.Pending)) Items.Add(new SuggestionItem(s));
-        Summary = Items.Count == 0 ? "Nada em dúvida por aqui." : $"{Items.Count} trecho(s) em dúvida. Nada muda sem você aceitar.";
+        foreach (var s in _editor.Book.Suggestions.Where(s => !_editor.Book.RemovedPages.Contains(s.Page))
+                     .Where(s => s.State == SuggestionState.Pending || s.Automatic && s.State == SuggestionState.Accepted)
+                     .OrderBy(s => s.State == SuggestionState.Pending ? 0 : 1))
+            Items.Add(new SuggestionItem(s));
+        var pending = Items.Count(i => i.IsPending);
+        var automatic = Items.Count - pending;
+        Summary = (pending == 0 ? "Nada em dúvida por aqui." : $"{pending} trecho(s) em dúvida, que só mudam se você aceitar.")
+            + (automatic > 0 ? $" {automatic} já corrigido(s), porque o mesmo defeito se repete no livro todo." : "");
     }
 
     private void Resolve(IReadOnlyCollection<string> ids, bool accept)
     {
+        if (!accept) _editor.Revert(ids);
         _editor.Resolve(ids, accept);
         Refresh();
     }

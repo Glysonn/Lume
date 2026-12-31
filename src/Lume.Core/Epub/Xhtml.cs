@@ -20,6 +20,8 @@ public static class Xhtml
             {{font}}
             p { margin: {{gap}}; line-height: {{height}}; text-align: {{align}}; text-indent: {{indent}}; }
             h1 { text-align: center; font-size: 1.6em; margin: 2em 0 1.5em; }
+            h1 .numero { display: block; font-size: .6em; font-weight: normal; text-transform: uppercase; margin-bottom: .6em; }
+            h1 .sep { display: none; }
             h2 { text-align: center; font-size: 1.15em; margin: 1.5em 0 1em; }
             h1 + p, h2 + p, p.separator + p { text-indent: 0; }
             blockquote { margin: 1em 2em; }
@@ -55,6 +57,19 @@ public static class Xhtml
         }
     }
 
+    /// <summary>"Capítulo Um — Nome": o número vai em cima, menor. O travessão fica escondido, mas continua no texto.</summary>
+    private static object Heading(string text)
+    {
+        var parts = text.Split(" — ", 2);
+        if (parts.Length < 2 || !System.Text.RegularExpressions.Regex.IsMatch(parts[0], @"^(?:Cap[ií]tulo|Parte|Livro)\s+[\p{L}\d ]+$")) return Inline(text);
+        return new object[]
+        {
+            new XElement(Ns + "span", new XAttribute("class", "numero"), Inline(parts[0])),
+            new XElement(Ns + "span", new XAttribute("class", "sep"), " — "),
+            Inline(parts[1])
+        };
+    }
+
     public static string SafeId(string s) => new(s.Where(char.IsLetterOrDigit).ToArray());
 
     public static IEnumerable<XElement> Body(Book book, Chapter chapter, Func<string, string?> imageSrc)
@@ -68,7 +83,7 @@ public static class Xhtml
             XElement E(string name, params object[] content) => new(Ns + name, new XAttribute("data-block", block.Id), content);
             switch (block.Type)
             {
-                case BlockType.ChapterTitle: yield return E("h1", Inline(block.Text)); break;
+                case BlockType.ChapterTitle: yield return E("h1", Heading(block.Text)); break;
                 case BlockType.Subtitle: yield return E("h2", Inline(block.Text)); break;
                 case BlockType.Quote:
                     yield return E("blockquote", block.Text.Split('\n').Select(l => new XElement(Ns + "p", Inline(l)))); break;

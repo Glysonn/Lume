@@ -17,7 +17,7 @@ public sealed class BookEditor(Book book)
     public event Action? Changed;
 
     private Snapshot Take() => new(Book.Chapters.Select(c => c.Clone()).ToList(),
-        Book.Suggestions.Select(s => new Suggestion { Id = s.Id, Kind = s.Kind, BlockId = s.BlockId, Before = s.Before, After = s.After, Context = s.Context, Page = s.Page, State = s.State }).ToList(),
+        Book.Suggestions.Select(s => new Suggestion { Id = s.Id, Kind = s.Kind, BlockId = s.BlockId, Before = s.Before, After = s.After, Context = s.Context, Page = s.Page, State = s.State, Automatic = s.Automatic, Offset = s.Offset }).ToList(),
         Book.RemovedPages.ToArray());
 
     private void Restore(Snapshot s)
@@ -264,6 +264,28 @@ public sealed class BookEditor(Book book)
 
     private static string Pattern(string search) => Regex.Escape(InlineMarkup.Escape(search));
     private static RegexOptions Options(bool matchCase) => matchCase ? RegexOptions.None : RegexOptions.IgnoreCase;
+
+    /// <summary>Desfaz correções automáticas, devolvendo o texto que veio do PDF.</summary>
+    public void Revert(IReadOnlyCollection<string> suggestionIds)
+    {
+        var targets = Book.Suggestions.Where(s => suggestionIds.Contains(s.Id) && s.Automatic && s.State == SuggestionState.Accepted).ToList();
+        if (targets.Count == 0) return;
+        Change(() =>
+        {
+            foreach (var s in targets)
+            {
+                if (Find(s.BlockId) is not var (c, i)) continue;
+                var block = c.Blocks[i];
+                // a ocorrência mais perto de onde a correção foi feita
+                var at = Enumerable.Range(0, Math.Max(0, block.Text.Length - s.After.Length + 1))
+                    .Where(p => string.CompareOrdinal(block.Text, p, s.After, 0, s.After.Length) == 0)
+                    .OrderBy(p => Math.Abs(p - s.Offset)).Cast<int?>().FirstOrDefault();
+                if (at is not { } start) continue;
+                block.Text = block.Text[..start] + s.Before + block.Text[(start + s.After.Length)..];
+                s.State = SuggestionState.Rejected;
+            }
+        });
+    }
 
     public void Resolve(IReadOnlyCollection<string> suggestionIds, bool accept)
     {

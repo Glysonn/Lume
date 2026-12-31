@@ -10,7 +10,7 @@
       </Grid>
       <StackPanel Orientation="Horizontal" Spacing="8">
         <CheckBox Content="Selecionar todas" IsChecked="{Binding CheckAll}" />
-        <Button Content="Manter selecionadas como estão" Command="{Binding RejectCheckedCommand}" />
+        <Button Content="Manter o original nas selecionadas" Command="{Binding RejectCheckedCommand}" />
         <Button Classes="primario" Content="Aceitar selecionadas" Command="{Binding AcceptCheckedCommand}" />
       </StackPanel>
     </StackPanel>
@@ -29,8 +29,9 @@
               <TextBlock FontFamily="{StaticResource Livro}" FontSize="15" Foreground="#1C6B3F" Text="{Binding After}" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-              <Button Classes="plano" Content="Manter original" Command="{Binding $parent[v:ReviewView].((vm:ReviewViewModel)DataContext).RejectCommand}" CommandParameter="{Binding}" />
-              <Button Content="Aceitar" Command="{Binding $parent[v:ReviewView].((vm:ReviewViewModel)DataContext).AcceptCommand}" CommandParameter="{Binding}" />
+              <Button Classes="plano" IsVisible="{Binding IsPending}" Content="Manter original" Command="{Binding $parent[v:ReviewView].((vm:ReviewViewModel)DataContext).RejectCommand}" CommandParameter="{Binding}" />
+              <Button IsVisible="{Binding IsAutomatic}" Content="Desfazer" Command="{Binding $parent[v:ReviewView].((vm:ReviewViewModel)DataContext).RejectCommand}" CommandParameter="{Binding}" />
+              <Button IsVisible="{Binding IsPending}" Content="Aceitar" Command="{Binding $parent[v:ReviewView].((vm:ReviewViewModel)DataContext).AcceptCommand}" CommandParameter="{Binding}" />
             </StackPanel>
           </Grid>
         </DataTemplate>

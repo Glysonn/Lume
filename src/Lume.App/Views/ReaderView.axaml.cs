@@ -108,7 +108,7 @@ public partial class ReaderView : UserControl
             body { margin: 0; padding: 22px; height: calc(100vh - 44px); column-width: calc(100vw - 44px); column-gap: 44px; column-fill: auto; overflow: visible; hyphens: auto; }
             html { overflow: hidden; }
             a { color: inherit; }
-            img { max-height: calc(100vh - 60px); }
+            img { max-height: calc(100vh - 110px); }
             """;
         try
         {

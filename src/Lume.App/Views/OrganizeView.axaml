@@ -7,7 +7,9 @@
             <Button Classes="plano" Content="Capítulos" Command="{Binding ShowChapterListCommand}" />
             <Button Classes="plano" Content="Páginas" Command="{Binding ShowPageListCommand}" />
           </StackPanel>
-          <Button DockPanel.Dock="Bottom" Classes="plano" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding PendingText}" Command="{Binding OpenReviewCommand}" />
+          <Button DockPanel.Dock="Bottom" Classes="plano" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding OpenReviewCommand}">
+            <TextBlock Text="{Binding PendingText}" TextWrapping="Wrap" />
+          </Button>
           <Panel>
             <DockPanel IsVisible="{Binding !ShowPages}">
               <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6">

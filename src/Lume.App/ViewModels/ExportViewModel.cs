@@ -18,7 +18,7 @@ public sealed partial class ExportViewModel : ObservableObject
         _book = book;
         Cover = book.Cover is { } c && c.MediaType != "image/svg+xml" ? new Bitmap(new MemoryStream(c.Data)) : null;
         _folder = main.Store.LoadSettings().LastExportFolder ?? "Você escolhe ao salvar";
-        var chapters = book.Chapters.Count;
+        var chapters = book.Chapters.Count(c => c.Blocks.Any(book.IsVisible));
         FileSummary = "EPUB · " + (chapters == 1 ? "1 capítulo" : $"{chapters} capítulos");
     }
 

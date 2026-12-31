@@ -81,6 +81,10 @@ public sealed class Suggestion
     public string Context { get; set; } = "";
     public int Page { get; set; }
     public SuggestionState State { get; set; }
+    /// <summary>Já aplicada na conversão, por ser um defeito repetido no livro todo. Pode ser desfeita.</summary>
+    public bool Automatic { get; set; }
+    /// <summary>Posição aproximada no texto do bloco.</summary>
+    public int Offset { get; set; }
 }
 
 public sealed class Book
