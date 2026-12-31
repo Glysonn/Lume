@@ -107,7 +107,7 @@ public sealed partial class ExportViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException or System.Xml.XmlException)
         {
-            Result = "Não consegui salvar.";
+            Result = "Não foi possível salvar.";
             Detail = ex.Message;
         }
     }
@@ -259,7 +259,7 @@ public sealed partial class ExportViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is SmtpException or IOException or InvalidOperationException or FormatException)
         {
-            KindleNote = "Não consegui enviar. Confira a internet, o Gmail e a senha de app.\n" + ex.Message;
+            KindleNote = "Não foi possível enviar. Confira a internet, o Gmail e a senha de app.\n" + ex.Message;
         }
     }
 
@@ -268,7 +268,7 @@ public sealed partial class ExportViewModel : ObservableObject
         try { Process.Start(new ProcessStartInfo(link) { UseShellExecute = true }); }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or FileNotFoundException)
         {
-            KindleNote = "Não consegui abrir: nenhum programa deste computador aceita esse tipo de link.";
+            KindleNote = "Não foi possível abrir: nenhum programa deste computador aceita esse tipo de link.";
         }
     }
 }

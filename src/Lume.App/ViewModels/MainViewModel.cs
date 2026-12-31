@@ -140,7 +140,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (BookImage.DetectType(data) is { } type && BookImage.IsReadable(data)) return (data, type);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        await Dialogs.Ask("Imagem com problema", "Não consegui ler essa imagem. O arquivo pode estar corrompido. Escolha outra.", "OK");
+        await Dialogs.Ask("Imagem com problema", "Não foi possível carregar a imagem. O arquivo pode estar corrompido. Escolha outra.", "OK");
         return null;
     }
 
@@ -194,7 +194,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException or System.Xml.XmlException or UnauthorizedAccessException)
         {
-            await Dialogs.Ask("Não consegui abrir", ex.Message, "OK");
+            await Dialogs.Ask("Não foi possível abrir", ex.Message, "OK");
             GoHome();
         }
     }
@@ -249,7 +249,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            SavedText = "Não consegui salvar: " + ex.Message;
+            SavedText = "Não foi possível salvar: " + ex.Message;
         }
     }
 }

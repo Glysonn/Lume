@@ -62,7 +62,7 @@ public sealed partial class ImportViewModel(MainViewModel main, string path) : O
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            Message = "Não consegui ler este PDF: " + ex.Message;
+            Message = "Não foi possível ler este PDF: " + ex.Message;
         }
     }
 

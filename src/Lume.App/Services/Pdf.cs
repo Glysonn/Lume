@@ -38,7 +38,7 @@ public static class Pdf
     }
 
     /// <summary>Frase para o lugar da capa quando não há o que mostrar.</summary>
-    public static string NoCoverText(Book book) => book.Cover is { } c && c.MediaType != "image/svg+xml" ? "Não consegui ler a imagem da capa." : "Sem capa";
+    public static string NoCoverText(Book book) => book.Cover is { } c && c.MediaType != "image/svg+xml" ? "Não foi possível carregar a imagem." : "Sem capa";
 
     /// <summary>Recorta a imagem tirando uma porcentagem de cada lado.</summary>
     public static byte[] Crop(byte[] data, double left, double top, double right, double bottom)

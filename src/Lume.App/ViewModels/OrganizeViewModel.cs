@@ -16,7 +16,7 @@ public sealed partial class BlockItem(Block block, bool hidden, Bitmap? image) :
     public int SourcePage { get; } = block.SourcePage;
     public string Markup { get; } = block.Text;
     public string Label { get; } = block.Type == BlockType.Footnote ? "Nota " + block.NoteId
-        : block.Type == BlockType.Image && image is null ? "Imagem (não consegui mostrar)" : Names[(int)block.Type];
+        : block.Type == BlockType.Image && image is null ? "Imagem (não foi possível exibir)" : Names[(int)block.Type];
     public Bitmap? Image { get; } = image;
     public bool IsHidden { get; } = hidden;
     public double Opacity => IsHidden ? 0.4 : 1;

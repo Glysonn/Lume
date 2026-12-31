@@ -44,7 +44,7 @@ public static class EpubValidator
         }
         catch (Exception ex) when (ex is InvalidDataException or XmlException or IOException)
         {
-            problems.Add("Não consegui ler o EPUB: " + ex.Message);
+            problems.Add("Não foi possível ler o EPUB: " + ex.Message);
         }
         return problems;
     }
