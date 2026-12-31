@@ -1,0 +1,34 @@
+# Lume: memória do projeto para assistentes de IA
+
+Leia também `docs/requisitos.md`, `docs/plano.md` e `docs/design.md`.
+
+## O que é
+App de desktop (macOS e Windows) que converte PDF em EPUB, com editor por blocos
+e leitor. C# / .NET 10, Avalonia, offline.
+
+## Como trabalhar com o dono do projeto
+- Fale em português, em linguagem simples. É desenvolvedor C#, mas quer ver o app
+  funcionando, sem precisar acompanhar o código.
+- Antes de programar, mostre plano e telas e espere o "ok".
+- Entregue em fases. Ao fim de cada uma, abra o app, diga o que testar e espere aprovação.
+- Teste antes de mostrar e diga claramente o que não conseguiu testar.
+- Commits pequenos.
+
+## Regras que não mudam
+- Nunca versionar PDFs, EPUBs ou capas de livros. Testes usam PDFs sintéticos gerados pelo próprio código.
+- Nunca apagar nem sobrescrever o PDF original.
+- Nada de correção silenciosa em caso duvidoso: vira "Sugestão de revisão".
+- Sem telemetria e sem rede. Busca online só no futuro, desligada por padrão.
+- PDF e EPUB são arquivos não confiáveis: sanitizar HTML, leitor sem scripts e sem rede,
+  ZIP protegido contra caminhos maliciosos.
+- Não remover DRM nem quebrar senhas. PDF com senha abre só com a senha informada pelo usuário.
+- Não usar .NET MAUI sem conversar.
+- Biblioteca, edição em lote e outros formatos: preparar módulos, não implementar sem pedido.
+
+## Visual
+Não pode parecer gerado por IA. Siga `docs/design.md` à risca.
+
+## Situação (31/12/2026)
+- Design e logo (opção A, "Marcador") aprovados.
+- Plano das fases escrito, aguardando aprovação. Nenhum código ainda.
+- O protótipo `src/app.html` citado nos requisitos não está no repositório. Perguntar onde está.
