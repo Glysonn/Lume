@@ -25,7 +25,8 @@ e leitor. C# / .NET 10, Avalonia, offline.
   ZIP protegido contra caminhos maliciosos.
 - Não remover DRM nem quebrar senhas. PDF com senha abre só com a senha informada pelo usuário.
 - Não usar .NET MAUI sem conversar.
-- Biblioteca, edição em lote e outros formatos: preparar módulos, não implementar sem pedido.
+- Edição em lote e outros formatos: preparar módulos, não implementar sem pedido. A biblioteca foi
+  pedida e feita; coleções, etiquetas, importação em lote e escolha de pasta, não.
 
 ## Visual
 Não pode parecer gerado por IA. Siga `docs/design.md` à risca.
@@ -34,6 +35,8 @@ Não pode parecer gerado por IA. Siga `docs/design.md` à risca.
 - Design e logo (opção A, "Marcador") aprovados.
 - Fases 1 a 4 programadas e testadas no Windows. Falta o retorno do dono.
 - Fase 5: só Windows, gerado localmente com `build/instalador-windows.ps1` (Inno Setup, sem GitHub Actions). O dono deixou o Mac para depois.
+- Biblioteca feita (ver `docs/requisitos.md`), falta o retorno do dono. Nunca abrir o app sem
+  `LUME_DADOS` em testes: migraria os dados reais dele e criaria a pasta em Documentos.
 - Conversão ajustada com um PDF real do dono: defeito repetido no livro todo é corrigido e listado com "Desfazer"; o que é isolado vira sugestão.
 - Nunca colocar texto dos livros do dono em testes ou comentários.
 - Pendências que dependem do dono: testar com mais PDFs, testar no Mac, instalar Java para o `epubcheck`,

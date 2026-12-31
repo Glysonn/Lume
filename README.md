@@ -16,11 +16,23 @@ clique em **Mais informações → Executar assim mesmo**. No Windows 10, o leit
 [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) (o Windows 11 já traz).
 
 Para remover: Configurações → Aplicativos → Lume. O desinstalador pergunta se apaga também os
-seus dados (`%LOCALAPPDATA%\Lume`); o padrão é manter.
+seus dados (`%LOCALAPPDATA%\Lume`: ajustes, marcadores e cópias de segurança); o padrão é manter.
+A biblioteca, em `Documentos\Biblioteca Lume`, fica de qualquer jeito.
 
 Ainda não há versão para Mac.
 
 ## Usar
+
+A tela inicial é a sua estante, com a capa, o título, o autor e quanto você já leu de cada livro.
+Dá para buscar (sem diferenciar acentos) e ordenar por lidos por último, título ou autor.
+
+- **Converter PDF…**, **Adicionar EPUB…** ou arraste o arquivo para a janela. Todo livro aberto
+  entra na biblioteca; o PDF, quando a conversão termina.
+- O Lume guarda uma cópia de cada livro em `Documentos\Biblioteca Lume`, uma pasta por livro. O seu
+  arquivo continua onde estava, sem mudanças. O mesmo arquivo não entra duas vezes.
+- Em **Opções** (ou no botão direito) há **Abrir**, **Mostrar a cópia na pasta** e **Remover da
+  biblioteca…**, que manda a pasta do livro para a Lixeira.
+- Quem já usava o Lume encontra na estante os livros recentes e os projetos de antes.
 
 Abrir um livro mostra a página, com um painel ao lado: **Editar texto**, **Capa e dados**,
 **Salvar** e **Enviar ao Kindle**. Não há ordem obrigatória.
@@ -31,8 +43,8 @@ Abrir um livro mostra a página, com um painel ao lado: **Editar texto**, **Capa
   `**negrito**`, `*itálico*` e `[^1]` (chamada de nota) aparecem ao editar.
 - **Sugestões de revisão:** no canto inferior esquerdo da edição. O que é duvidoso só muda se
   você aceitar. Defeitos repetidos no livro todo já vêm corrigidos, cada um com **Desfazer**.
-- **EPUB:** dá para salvar uma cópia ou por cima do original; neste caso o Lume guarda antes o
-  arquivo antigo em `%LOCALAPPDATA%\Lume\originais`. Se só a capa e os dados mudaram, o texto
+- **EPUB:** dá para salvar uma cópia ou por cima do arquivo de onde o livro veio, se ele ainda
+  estiver lá; neste caso o Lume guarda antes o arquivo antigo em `%LOCALAPPDATA%\Lume\originais`. Se só a capa e os dados mudaram, o texto
   e a aparência do livro ficam como estavam.
 
 A leitura ocupa a janela, com uma ou duas páginas, sumário e tela cheia (F11). Em **Aa** há fundo
@@ -50,7 +62,8 @@ você parou.
 
 O e-mail de origem precisa estar na lista de aprovados da sua conta da Amazon.
 
-Para testar sem tocar nos seus livros, aponte a variável `LUME_DADOS` para outra pasta.
+Para testar sem tocar nos seus livros, aponte a variável `LUME_DADOS` para outra pasta: os dados e
+a biblioteca passam a ficar dentro dela.
 
 ## Limites conhecidos
 
@@ -82,7 +95,7 @@ powershell -ExecutionPolicy Bypass -File build\instalador-windows.ps1
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/Lume.Core` | Conversão, EPUB, edição e projetos, sem interface |
+| `src/Lume.Core` | Conversão, EPUB, edição, projetos e biblioteca, sem interface |
 | `src/Lume.App` | Interface em Avalonia (MVVM) |
 | `tests/Lume.Tests` | Testes (xUnit), só com PDFs sintéticos |
 | `build` | Instalador e avisos de terceiros |

@@ -14,8 +14,21 @@
 4. **Exportar**: "Salvar como" nativo (lembra a última pasta), validação em linguagem simples,
    "Abrir pasta" e "Enviar ao Kindle" (abre a página oficial e explica).
 
-Tela inicial com projetos recentes. Salvamento automático. Textos em português do Brasil.
+Tela inicial com a biblioteca. Salvamento automático. Textos em português do Brasil.
 Tema claro e escuro.
+
+## Biblioteca
+- Estante com miniatura da capa (sem capa, uma capa lisa com o título), título, autor e quanto já
+  foi lido; busca sem diferenciar acentos; ordem por lidos por último, título ou autor.
+- Todo livro aberto entra (PDF quando a conversão termina; cancelar não adiciona).
+- Uma pasta por livro em `Documentos\Biblioteca Lume\<id>` (`livro.json`, `original.pdf` ou
+  `.epub`, projeto, capa), sem índice central. Com `LUME_DADOS`, dentro dessa pasta.
+- Arquivo idêntico (SHA-256) não entra duas vezes; provável mesmo livro, o app pergunta.
+- Ações: Abrir, Mostrar a cópia na pasta, Remover da biblioteca (para a Lixeira, nunca apagar de
+  vez; o arquivo de fora não é tocado).
+- "Salvar por cima" só para EPUB, no arquivo de onde veio, com cópia de segurança. Nunca gravar
+  sobre o PDF, nem sobre a cópia dele.
+- Recentes e projetos de antes entram sozinhos, só por cópia, com posições e marcadores.
 
 ## Editor por blocos
 - Capítulos e páginas à esquerda, blocos no centro, leitor à direita.
@@ -52,7 +65,8 @@ Casos duvidosos vão para "Sugestões de revisão" (aceitar ou rejeitar, um a um
 Nunca apagar nem sobrescrever o PDF original.
 
 ## Para o futuro (não implementar sem pedido)
-Biblioteca, metadados em lote, outros formatos, busca online de metadados e capas.
+Coleções, etiquetas, importação em lote, escolha da pasta da biblioteca, metadados em lote, outros
+formatos, busca online de metadados e capas.
 
 ## Critérios de pronto
 - Converter, editar, ler e salvar na pasta escolhida, no Mac e no Windows.

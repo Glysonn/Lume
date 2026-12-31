@@ -2,6 +2,10 @@
 
 **Fases 1 a 4 programadas e instalador do Windows pronto (31/12/2026). Instalador do Mac adiado.**
 
+**Biblioteca (31/12/2026), pedida pelo dono:** a tela inicial virou a estante dos livros. Falta o
+retorno dele. O que testar: se os livros de antes aparecem, converter um PDF, adicionar um EPUB,
+buscar, ordenar e remover um livro (vai para a Lixeira).
+
 Solução: `Lume.Core` (conversão, EPUB, metadados, sem interface), `Lume.App` (Avalonia)
 e `Lume.Tests` (xUnit).
 
