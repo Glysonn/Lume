@@ -46,6 +46,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _bookTitle = "";
     [ObservableProperty] private string _bookAuthors = "";
     [ObservableProperty] private Bitmap? _bookCover;
+    [ObservableProperty] private string _noCoverText = "";
     [ObservableProperty] private string _pendingText = "";
     [ObservableProperty] private string _savedText = "";
 
@@ -115,7 +116,8 @@ public sealed partial class MainViewModel : ObservableObject
         var book = Editor.Book;
         BookTitle = book.Metadata.Title;
         BookAuthors = string.Join(", ", book.Metadata.Authors);
-        BookCover = book.Cover is { } c && c.MediaType != "image/svg+xml" ? new Bitmap(new MemoryStream(c.Data)) : null;
+        BookCover = book.Cover is { } c && c.MediaType != "image/svg+xml" ? Pdf.ToBitmap(c.Data) : null;
+        NoCoverText = BookCover is null ? Pdf.NoCoverText(book) : "";
         var listed = book.Suggestions.Where(s => !book.RemovedPages.Contains(s.Page)).ToList();
         var pending = listed.Count(s => s.State == SuggestionState.Pending);
         var automatic = listed.Count(s => s.Automatic && s.State == SuggestionState.Accepted);
@@ -127,6 +129,19 @@ public sealed partial class MainViewModel : ObservableObject
         PanelOpen = Store.LoadSettings().PanelOpen;
         Page = new ReadViewModel(this, book, EpubSource ?? ProjectPath!, new ReadingStore(Store.Folder));
         Step = Step.Read;
+    }
+
+    /// <summary>Lê uma imagem escolhida pela pessoa. Se não der para usar, avisa e devolve nulo.</summary>
+    public async Task<(byte[] Data, string Type)?> ReadImage(string path)
+    {
+        try
+        {
+            var data = await File.ReadAllBytesAsync(path);
+            if (BookImage.DetectType(data) is { } type && BookImage.IsReadable(data)) return (data, type);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        await Dialogs.Ask("Imagem com problema", "Não consegui ler essa imagem. O arquivo pode estar corrompido. Escolha outra.", "OK");
+        return null;
     }
 
     [RelayCommand]

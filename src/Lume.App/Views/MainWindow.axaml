@@ -12,7 +12,7 @@
           <StackPanel Spacing="6" Margin="0,14,0,0">
             <Border Width="132" Height="196" BorderBrush="{DynamicResource Linha}" BorderThickness="1" Background="{DynamicResource Fundo}" HorizontalAlignment="Left" Margin="7,0,0,6">
               <Panel>
-                <TextBlock Classes="suave" Text="Sem capa" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <TextBlock Classes="suave" Text="{Binding NoCoverText}" TextWrapping="Wrap" TextAlignment="Center" Margin="8" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 <Image Source="{Binding BookCover}" />
               </Panel>
             </Border>

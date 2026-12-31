@@ -1,4 +1,5 @@
 using Avalonia.Media.Imaging;
+using Lume.Core.Model;
 using PDFtoImage;
 using SkiaSharp;
 
@@ -28,12 +29,22 @@ public static class Pdf
         finally { Gate.Release(); }
     }
 
-    public static Bitmap? ToBitmap(byte[]? png) => png is null ? null : new Bitmap(new MemoryStream(png));
+    /// <summary>Imagem pronta para a tela, ou nulo quando não dá para ler. Nunca derruba o app.</summary>
+    public static Bitmap? ToBitmap(byte[]? data)
+    {
+        if (data is null || !BookImage.IsReadable(data)) return null;
+        try { return new Bitmap(new MemoryStream(data)); }
+        catch (Exception) { return null; }
+    }
+
+    /// <summary>Frase para o lugar da capa quando não há o que mostrar.</summary>
+    public static string NoCoverText(Book book) => book.Cover is { } c && c.MediaType != "image/svg+xml" ? "Não consegui ler a imagem da capa." : "Sem capa";
 
     /// <summary>Recorta a imagem tirando uma porcentagem de cada lado.</summary>
     public static byte[] Crop(byte[] data, double left, double top, double right, double bottom)
     {
         using var source = SKBitmap.Decode(data);
+        if (source is null) return data;
         var area = new SKRectI((int)(source.Width * left / 100), (int)(source.Height * top / 100),
             (int)(source.Width * (1 - right / 100)), (int)(source.Height * (1 - bottom / 100)));
         if (area.Width < 10 || area.Height < 10) return data;

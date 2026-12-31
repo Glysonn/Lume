@@ -15,7 +15,8 @@ public sealed partial class BlockItem(Block block, bool hidden, Bitmap? image) :
     public BlockType Type { get; } = block.Type;
     public int SourcePage { get; } = block.SourcePage;
     public string Markup { get; } = block.Text;
-    public string Label { get; } = block.Type == BlockType.Footnote ? "Nota " + block.NoteId : Names[(int)block.Type];
+    public string Label { get; } = block.Type == BlockType.Footnote ? "Nota " + block.NoteId
+        : block.Type == BlockType.Image && image is null ? "Imagem (não consegui mostrar)" : Names[(int)block.Type];
     public Bitmap? Image { get; } = image;
     public bool IsHidden { get; } = hidden;
     public double Opacity => IsHidden ? 0.4 : 1;
@@ -114,7 +115,8 @@ public sealed partial class OrganizeViewModel : ObservableObject
     private Bitmap? Image(string? id)
     {
         if (id is null || !Book.Images.TryGetValue(id, out var img) || img.MediaType == "image/svg+xml") return null;
-        return _images.TryGetValue(id, out var bitmap) ? bitmap : _images[id] = new Bitmap(new MemoryStream(img.Data));
+        if (_images.TryGetValue(id, out var bitmap)) return bitmap;
+        return Pdf.ToBitmap(img.Data) is { } loaded ? _images[id] = loaded : null;
     }
 
     /// <summary>Atualiza a lista trocando só o que mudou, para a seleção e a rolagem não se perderem.</summary>
@@ -214,8 +216,7 @@ public sealed partial class OrganizeViewModel : ObservableObject
     {
         var after = Selected.LastOrDefault()?.Id;
         if (CurrentChapter is not { } c || await _main.Dialogs.OpenFile("Escolher imagem", "*.png", "*.jpg", "*.jpeg", "*.gif") is not { } path) return;
-        var data = await File.ReadAllBytesAsync(path);
-        if (BookImage.DetectType(data) is not { } type) return;
+        if (await _main.ReadImage(path) is not var (data, type)) return;
         Commit();
         Select(Editor.Insert(c.Id, after, BlockType.Image, imageId: Book.AddImage(data, type)).Id);
     }

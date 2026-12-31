@@ -6,7 +6,7 @@
           <TextBlock Classes="secao" Text="Capa" />
           <Border Height="260" Width="180" BorderBrush="{DynamicResource Linha}" BorderThickness="1" Background="{DynamicResource Fundo}">
             <Panel>
-              <TextBlock Classes="suave" Text="Sem capa" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <TextBlock Classes="suave" Text="{Binding NoCoverText}" TextWrapping="Wrap" TextAlignment="Center" Margin="8" HorizontalAlignment="Center" VerticalAlignment="Center" />
               <Image Source="{Binding Cover}" />
             </Panel>
           </Border>

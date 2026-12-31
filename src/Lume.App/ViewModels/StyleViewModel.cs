@@ -60,7 +60,13 @@ public sealed partial class StyleViewModel : ObservableObject
     [ObservableProperty] private double _cropBottom;
     [ObservableProperty] private int _pdfPage = 1;
 
-    private void LoadCover() => Cover = Book.Cover is { } c && c.MediaType != "image/svg+xml" ? new Bitmap(new MemoryStream(c.Data)) : null;
+    [ObservableProperty] private string _noCoverText = "";
+
+    private void LoadCover()
+    {
+        Cover = Book.Cover is { } c && c.MediaType != "image/svg+xml" ? Pdf.ToBitmap(c.Data) : null;
+        NoCoverText = Cover is null ? Pdf.NoCoverText(Book) : "";
+    }
 
     private void SetCover(byte[] data, string type)
     {
@@ -72,8 +78,7 @@ public sealed partial class StyleViewModel : ObservableObject
     private async Task ChooseCover()
     {
         if (await _main.Dialogs.OpenFile("Escolher imagem da capa", "*.png", "*.jpg", "*.jpeg") is not { } path) return;
-        var data = await File.ReadAllBytesAsync(path);
-        if (BookImage.DetectType(data) is { } type) SetCover(data, type);
+        if (await _main.ReadImage(path) is var (data, type)) SetCover(data, type);
     }
 
     [RelayCommand]

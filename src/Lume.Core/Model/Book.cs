@@ -1,3 +1,5 @@
+using SkiaSharp;
+
 namespace Lume.Core.Model;
 
 public enum BlockType { ChapterTitle, Subtitle, Paragraph, Quote, Image, Footnote, Separator }
@@ -65,6 +67,17 @@ public sealed class BookImage
         : d.Length > 3 && d[0] == 0xFF && d[1] == 0xD8 ? "image/jpeg"
         : d.Length > 3 && d[0] == 'G' && d[1] == 'I' && d[2] == 'F' ? "image/gif"
         : null;
+
+    /// <summary>A imagem abre mesmo? Começar como PNG ou JPG não basta: o arquivo pode estar corrompido.</summary>
+    public static bool IsReadable(byte[] data)
+    {
+        try
+        {
+            using var bitmap = SKBitmap.Decode(data);
+            return bitmap is { Width: > 0, Height: > 0 };
+        }
+        catch (Exception) { return false; }
+    }
 }
 
 public enum SuggestionKind { BrokenWord, MissingDash, ReadingError }
