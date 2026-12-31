@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.ExportView" x:DataType="vm:ExportViewModel">
+  <ScrollViewer>
+    <StackPanel Orientation="Horizontal" Spacing="56" HorizontalAlignment="Center" Margin="24,64">
+      <Border Width="240" Height="360" VerticalAlignment="Top" BorderBrush="{DynamicResource Linha}" BorderThickness="1">
+        <Panel>
+          <TextBlock Classes="suave" Text="Sem capa" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Image Source="{Binding Cover}" />
+        </Panel>
+      </Border>
+      <StackPanel Width="520" Spacing="12">
+        <TextBlock FontFamily="{StaticResource Livro}" FontSize="30" Text="{Binding Title}" TextWrapping="Wrap" />
+        <TextBlock Classes="suave" Text="{Binding Authors}" />
+        <Border BorderBrush="{DynamicResource Linha}" BorderThickness="0,1" Padding="0,12">
+          <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="16" ColumnSpacing="16">
+            <TextBlock Classes="suave" Text="Arquivo" />
+            <TextBlock Grid.Column="1" Text="{Binding FileSummary}" />
+            <TextBlock Grid.Row="1" Classes="suave" Text="Conferência" />
+            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+              <TextBlock FontWeight="SemiBold" Text="{Binding Result}" TextWrapping="Wrap" />
+              <TextBlock Classes="suave" Text="{Binding Detail}" TextWrapping="Wrap" />
+            </StackPanel>
+            <TextBlock Grid.Row="2" Classes="suave" Text="Pasta" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Folder}" TextWrapping="Wrap" />
+          </Grid>
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+          <Button Classes="primario grande" Content="Salvar como…" Command="{Binding SaveAsCommand}" />
+          <Button Classes="grande" Content="Abrir pasta" Command="{Binding OpenFolderCommand}" />
+          <Button Classes="grande" Content="Enviar ao Kindle" Command="{Binding SendToKindleCommand}" />
+        </StackPanel>
+        <TextBlock Classes="suave" TextWrapping="Wrap" IsVisible="{Binding ShowKindle}"
+                   Text="A página da Amazon foi aberta no navegador. Entre na sua conta, arraste o arquivo EPUB que você salvou para a área indicada e confirme. O livro aparece no Kindle em alguns minutos. O Lume não envia nada sozinho." />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

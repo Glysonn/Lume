@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.StyleView" x:DataType="vm:StyleViewModel">
+  <Grid ColumnDefinitions="240,*,400">
+    <Border Background="{DynamicResource Lateral}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,1,0" Padding="20">
+      <ScrollViewer>
+        <StackPanel Spacing="8">
+          <TextBlock Classes="secao" Text="Capa" />
+          <Border Height="260" Width="180" BorderBrush="{DynamicResource Linha}" BorderThickness="1" Background="{DynamicResource Fundo}">
+            <Panel>
+              <TextBlock Classes="suave" Text="Sem capa" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <Image Source="{Binding Cover}" />
+            </Panel>
+          </Border>
+          <Button HorizontalAlignment="Stretch" Content="Escolher imagem…" Command="{Binding ChooseCoverCommand}" />
+          <StackPanel IsVisible="{Binding HasPdf}" Spacing="4">
+            <Button HorizontalAlignment="Stretch" Content="Usar página do PDF" Command="{Binding CoverFromPdfCommand}" />
+            <NumericUpDown Value="{Binding PdfPage}" Minimum="1" FormatString="0" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal">
+            <Button Classes="plano" Content="Recortar" Command="{Binding CropCommand}" />
+            <Button Classes="plano" Content="Remover" Command="{Binding RemoveCoverCommand}" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowCrop}" Spacing="2">
+            <TextBlock Classes="suave" Text="Quanto tirar de cada lado (%)" TextWrapping="Wrap" />
+            <TextBlock Text="Esquerda" /><Slider Maximum="45" Value="{Binding CropLeft}" />
+            <TextBlock Text="Cima" /><Slider Maximum="45" Value="{Binding CropTop}" />
+            <TextBlock Text="Direita" /><Slider Maximum="45" Value="{Binding CropRight}" />
+            <TextBlock Text="Baixo" /><Slider Maximum="45" Value="{Binding CropBottom}" />
+            <Button Content="Aplicar recorte" Command="{Binding ApplyCropCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+    <ScrollViewer Grid.Column="1">
+      <StackPanel Margin="32,24" Spacing="10">
+        <TextBlock Classes="secao" Text="Sobre o livro" />
+        <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="14">
+          <TextBlock Grid.Row="0" Classes="suave" VerticalAlignment="Center" Text="Título" />
+          <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Title}" />
+          <TextBlock Grid.Row="1" Classes="suave" VerticalAlignment="Center" Text="Autores" />
+          <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Authors}" PlaceholderText="Separe vários com ponto e vírgula" />
+          <TextBlock Grid.Row="2" Classes="suave" VerticalAlignment="Center" Text="Série e número" />
+          <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,80" ColumnSpacing="8">
+            <TextBox Text="{Binding Series}" />
+            <TextBox Grid.Column="1" Text="{Binding SeriesNumber}" PlaceholderText="Nº" />
+          </Grid>
+          <TextBlock Grid.Row="3" Classes="suave" VerticalAlignment="Center" Text="Idioma" />
+          <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Language}" />
+          <TextBlock Grid.Row="4" Classes="suave" VerticalAlignment="Center" Text="Editora" />
+          <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Publisher}" />
+          <TextBlock Grid.Row="5" Classes="suave" VerticalAlignment="Center" Text="Data" />
+          <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Date}" PlaceholderText="2026 ou 2026-12-31" />
+          <TextBlock Grid.Row="6" Classes="suave" VerticalAlignment="Center" Text="ISBN" />
+          <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Isbn}" />
+          <TextBlock Grid.Row="7" Classes="suave" VerticalAlignment="Center" Text="Etiquetas" />
+          <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding Subjects}" PlaceholderText="Separe com ponto e vírgula" />
+          <TextBlock Grid.Row="8" Classes="suave" Margin="0,8" Text="Descrição" />
+          <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" Height="90" />
+        </Grid>
+        <Border IsVisible="{Binding CanStyleText}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="0,18,0,0" Margin="0,10,0,0">
+          <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="14">
+            <TextBlock Classes="secao" Text="Texto" />
+            <TextBlock Grid.Row="1" Classes="suave" VerticalAlignment="Center" Text="Fonte" />
+            <ComboBox Grid.Row="1" Grid.Column="1" Width="220" ItemsSource="{Binding Fonts}" SelectedIndex="{Binding Font}" />
+            <TextBlock Grid.Row="2" Classes="suave" VerticalAlignment="Center" Text="Recuo" />
+            <ComboBox Grid.Row="2" Grid.Column="1" Width="220" ItemsSource="{Binding Indents}" SelectedIndex="{Binding Indent}" />
+            <TextBlock Grid.Row="3" Classes="suave" VerticalAlignment="Center" Text="Entrelinha" />
+            <ComboBox Grid.Row="3" Grid.Column="1" Width="220" ItemsSource="{Binding Spacings}" SelectedIndex="{Binding Spacing}" />
+            <TextBlock Grid.Row="4" Classes="suave" VerticalAlignment="Center" Text="Alinhamento" />
+            <ComboBox Grid.Row="4" Grid.Column="1" Width="220" ItemsSource="{Binding Aligns}" SelectedIndex="{Binding Align}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Column="2" Background="{DynamicResource Mesa}">
+      <v:ReaderView x:Name="Reader" />
+    </Border>
+  </Grid>
+</UserControl>

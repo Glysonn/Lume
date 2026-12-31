@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.HomeView" x:DataType="vm:HomeViewModel">
+  <Grid ColumnDefinitions="260,*">
+    <Border Background="{DynamicResource Lateral}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,1,0" Padding="20">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Classes="suave" FontSize="12" TextWrapping="Wrap" Text="Funciona sem internet. Seus arquivos ficam neste computador." />
+        <StackPanel Spacing="10" VerticalAlignment="Top">
+          <StackPanel Orientation="Horizontal" Spacing="9" Margin="0,0,0,14">
+            <v:Logo Width="26" Height="26" />
+            <TextBlock Text="Lume" FontFamily="{StaticResource Livro}" FontSize="20" FontWeight="SemiBold" />
+          </StackPanel>
+          <Button Classes="primario grande" HorizontalAlignment="Stretch" Content="Converter um PDF…" Command="{Binding Main.ConvertPdfCommand}" />
+          <Button Classes="grande" HorizontalAlignment="Stretch" Content="Abrir EPUB ou projeto…" Command="{Binding Main.OpenOtherCommand}" />
+          <TextBlock Classes="suave" TextWrapping="Wrap" Text="Ou arraste o arquivo para a janela." />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <DockPanel Grid.Column="1" Margin="32,24">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,240" Margin="0,0,0,18">
+        <TextBlock Classes="titulo" Text="Livros recentes" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Text="{Binding Search}" PlaceholderText="Buscar" />
+      </Grid>
+      <Panel>
+        <TextBlock Classes="suave" IsVisible="{Binding IsEmpty}" Text="Nenhum livro por aqui ainda. Comece convertendo um PDF." />
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Recent}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RecentRow">
+                <Border BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1">
+                  <Button Classes="plano" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,12"
+                          Command="{Binding $parent[v:HomeView].((vm:HomeViewModel)DataContext).OpenRecentCommand}" CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="2*,1.2*,*,140" ColumnSpacing="16">
+                      <TextBlock Text="{Binding Title}" FontFamily="{StaticResource Livro}" FontSize="15" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{Binding Authors}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="2" Classes="suave" Text="{Binding Status}" />
+                      <TextBlock Grid.Column="3" Classes="suave" Text="{Binding Changed}" />
+                    </Grid>
+                  </Button>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Panel>
+    </DockPanel>
+  </Grid>
+</UserControl>

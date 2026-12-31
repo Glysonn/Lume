@@ -1,0 +1,127 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views"
+             x:Class="Lume.App.App" RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="ButtonBackground">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver">#E7EFEC</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBackgroundPressed">#E7EFEC</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBackgroundDisabled">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonForeground">#1D1D1B</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver">#1D1D1B</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonForegroundPressed">#1D1D1B</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBorderBrush">#D8D8D3</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver">#D8D8D3</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed">#D8D8D3</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBorderBrushDisabled">#D8D8D3</SolidColorBrush>
+          <SolidColorBrush x:Key="Fundo">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="Lateral">#F3F3F1</SolidColorBrush>
+          <SolidColorBrush x:Key="Mesa">#E4E4E1</SolidColorBrush>
+          <SolidColorBrush x:Key="Texto">#1D1D1B</SolidColorBrush>
+          <SolidColorBrush x:Key="Suave">#62625D</SolidColorBrush>
+          <SolidColorBrush x:Key="Linha">#D8D8D3</SolidColorBrush>
+          <SolidColorBrush x:Key="Destaque">#1E5A48</SolidColorBrush>
+          <SolidColorBrush x:Key="SobreDestaque">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="Selecao">#E7EFEC</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="ButtonBackground">#1C1D1C</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver">#2A3A34</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBackgroundPressed">#2A3A34</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBackgroundDisabled">#1C1D1C</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonForeground">#E8E8E4</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver">#E8E8E4</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonForegroundPressed">#E8E8E4</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBorderBrush">#3A3B39</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver">#3A3B39</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed">#3A3B39</SolidColorBrush>
+          <SolidColorBrush x:Key="ButtonBorderBrushDisabled">#3A3B39</SolidColorBrush>
+          <SolidColorBrush x:Key="Fundo">#1C1D1C</SolidColorBrush>
+          <SolidColorBrush x:Key="Lateral">#232423</SolidColorBrush>
+          <SolidColorBrush x:Key="Mesa">#141514</SolidColorBrush>
+          <SolidColorBrush x:Key="Texto">#E8E8E4</SolidColorBrush>
+          <SolidColorBrush x:Key="Suave">#A3A39D</SolidColorBrush>
+          <SolidColorBrush x:Key="Linha">#3A3B39</SolidColorBrush>
+          <SolidColorBrush x:Key="Destaque">#8CC7B1</SolidColorBrush>
+          <SolidColorBrush x:Key="SobreDestaque">#10201A</SolidColorBrush>
+          <SolidColorBrush x:Key="Selecao">#2A3A34</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <FontFamily x:Key="Livro">Cambria, Georgia, serif</FontFamily>
+      <Color x:Key="SystemAccentColor">#1E5A48</Color>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:HomeViewModel"><v:HomeView /></DataTemplate>
+    <DataTemplate DataType="vm:ImportViewModel"><v:ImportView /></DataTemplate>
+    <DataTemplate DataType="vm:OrganizeViewModel"><v:OrganizeView /></DataTemplate>
+    <DataTemplate DataType="vm:ReviewViewModel"><v:ReviewView /></DataTemplate>
+    <DataTemplate DataType="vm:StyleViewModel"><v:StyleView /></DataTemplate>
+    <DataTemplate DataType="vm:ExportViewModel"><v:ExportView /></DataTemplate>
+  </Application.DataTemplates>
+
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource Fundo}" />
+      <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button, ToggleButton">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Padding" Value="14,4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Fundo}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Linha}" />
+      <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Selecao}" />
+      <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+    </Style>
+    <Style Selector="Button.primario /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Destaque}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Destaque}" />
+      <Setter Property="Foreground" Value="{DynamicResource SobreDestaque}" />
+    </Style>
+    <Style Selector="Button.primario"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="Button.grande"><Setter Property="MinHeight" Value="40" /><Setter Property="FontSize" Value="14" /></Style>
+    <Style Selector="Button.plano"><Setter Property="Padding" Value="7,4" /></Style>
+    <Style Selector="Button.plano /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.passo">
+      <Setter Property="MinHeight" Value="51" />
+      <Setter Property="Foreground" Value="{DynamicResource Suave}" />
+    </Style>
+    <Style Selector="Button.passo /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0,0,0,2" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource Suave}" />
+    </Style>
+    <Style Selector="Button.passo.atual /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource Destaque}" />
+      <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+    </Style>
+    <Style Selector="TextBlock.suave"><Setter Property="Foreground" Value="{DynamicResource Suave}" /></Style>
+    <Style Selector="TextBlock.titulo"><Setter Property="FontSize" Value="20" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="TextBlock.secao"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="TextBox, ComboBox"><Setter Property="CornerRadius" Value="4" /><Setter Property="MinHeight" Value="32" /></Style>
+    <Style Selector="ListBox"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="ListBoxItem"><Setter Property="Padding" Value="10,6" /></Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Selecao}" />
+    </Style>
+  </Application.Styles>
+</Application>

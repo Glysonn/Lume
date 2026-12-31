@@ -1,0 +1,139 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.OrganizeView" x:DataType="vm:OrganizeViewModel" Focusable="True">
+  <Panel>
+    <Grid ColumnDefinitions="220,*,4,340" IsVisible="{Binding !ShowReview}">
+      <Border Background="{DynamicResource Lateral}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,1,0" Padding="8,10">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Classes="plano" Content="Capítulos" Command="{Binding ShowChapterListCommand}" />
+            <Button Classes="plano" Content="Páginas" Command="{Binding ShowPageListCommand}" />
+          </StackPanel>
+          <Button DockPanel.Dock="Bottom" Classes="plano" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding PendingText}" Command="{Binding OpenReviewCommand}" />
+          <Panel>
+            <DockPanel IsVisible="{Binding !ShowPages}">
+              <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6">
+                <Button Classes="plano" Content="Novo capítulo" Command="{Binding NewChapterCommand}" />
+                <Button Classes="plano" Content="Capítulo ▾">
+                  <Button.Flyout><MenuFlyout>
+                    <MenuItem Header="Renomear…" Command="{Binding RenameChapterCommand}" />
+                    <MenuItem Header="Mover para cima" Command="{Binding ChapterUpCommand}" />
+                    <MenuItem Header="Mover para baixo" Command="{Binding ChapterDownCommand}" />
+                    <MenuItem Header="Juntar ao anterior" Command="{Binding MergeChapterCommand}" />
+                    <MenuItem Header="Começar capítulo no bloco selecionado" Command="{Binding SplitChapterCommand}" />
+                    <MenuItem Header="Excluir…" Command="{Binding DeleteChapterCommand}" />
+                  </MenuFlyout></Button.Flyout>
+                </Button>
+              </StackPanel>
+              <ListBox ItemsSource="{Binding Chapters}" SelectedItem="{Binding Chapter}" Background="Transparent">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ChapterItem">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Classes="suave" Text="{Binding Count}" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+            <ListBox ItemsSource="{Binding Pages}" IsVisible="{Binding ShowPages}" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PageItem">
+                  <StackPanel Spacing="4">
+                    <Border Width="100" Height="140" Background="White" BorderBrush="{DynamicResource Linha}" BorderThickness="1" Opacity="1">
+                      <Image Source="{Binding Thumbnail}" />
+                    </Border>
+                    <TextBlock HorizontalAlignment="Center" Text="{Binding Label}" />
+                    <CheckBox HorizontalAlignment="Center" Content="No livro" IsChecked="{Binding Included, Mode=OneWay}"
+                              Command="{Binding $parent[v:OrganizeView].((vm:OrganizeViewModel)DataContext).TogglePageCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="plano" HorizontalAlignment="Center" Content="Inserir como imagem"
+                            Command="{Binding $parent[v:OrganizeView].((vm:OrganizeViewModel)DataContext).InsertPageImageCommand}" CommandParameter="{Binding}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Panel>
+        </DockPanel>
+      </Border>
+
+      <DockPanel Grid.Column="1">
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1" Padding="8,6">
+          <WrapPanel>
+            <Button Classes="plano" Content="↶" ToolTip.Tip="Desfazer (Ctrl+Z)" Command="{Binding UndoCommand}" />
+            <Button Classes="plano" Content="↷" ToolTip.Tip="Refazer (Ctrl+Y)" Command="{Binding RedoCommand}" />
+            <Button Content="Tipo ▾" Margin="4,0">
+              <Button.Flyout><MenuFlyout ItemsSource="{Binding TypeNames}">
+                <MenuFlyout.ItemContainerTheme>
+                  <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="x:String">
+                    <Setter Property="Command" Value="{Binding $parent[v:OrganizeView].((vm:OrganizeViewModel)DataContext).SetTypeCommand}" />
+                    <Setter Property="CommandParameter" Value="{Binding}" />
+                  </ControlTheme>
+                </MenuFlyout.ItemContainerTheme>
+              </MenuFlyout></Button.Flyout>
+            </Button>
+            <Button Classes="plano" Content="N" FontWeight="Bold" ToolTip.Tip="Negrito (Ctrl+B)" Focusable="False" Command="{Binding BoldCommand}" />
+            <Button Classes="plano" Content="I" FontStyle="Italic" ToolTip.Tip="Itálico (Ctrl+I)" Focusable="False" Command="{Binding ItalicCommand}" />
+            <Button Classes="plano" Content="Juntar" Command="{Binding MergeCommand}" />
+            <Button Classes="plano" Content="Dividir" Focusable="False" ToolTip.Tip="Divide onde está o cursor" Command="{Binding SplitCommand}" />
+            <Button Classes="plano" Content="Duplicar" Command="{Binding DuplicateCommand}" />
+            <Button Classes="plano" Content="Apagar" Command="{Binding DeleteCommand}" />
+            <Button Classes="plano" Content="Adicionar ▾">
+              <Button.Flyout><Flyout Placement="Bottom">
+                <StackPanel>
+                  <ItemsControl ItemsSource="{Binding TypeNames}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Button Classes="plano" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding}"
+                                Command="{Binding $parent[v:OrganizeView].((vm:OrganizeViewModel)DataContext).AddCommand}" CommandParameter="{Binding}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button Classes="plano" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="Imagem…" Command="{Binding AddImageCommand}" />
+                </StackPanel>
+              </Flyout></Button.Flyout>
+            </Button>
+            <Button Classes="plano" Content="Ver no PDF" Command="{Binding ViewOriginalCommand}" />
+            <Button Classes="plano" Content="Localizar" ToolTip.Tip="Ctrl+F" Command="{Binding ToggleFindCommand}" />
+          </WrapPanel>
+        </Border>
+        <Border DockPanel.Dock="Top" IsVisible="{Binding ShowFind}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1" Padding="12,8">
+          <WrapPanel>
+            <TextBox Width="180" Margin="0,0,8,4" PlaceholderText="Localizar" Text="{Binding Find}" />
+            <Button Margin="0,0,16,4" Content="Próximo" Command="{Binding FindNextCommand}" />
+            <TextBox Width="180" Margin="0,0,8,4" PlaceholderText="Substituir por" Text="{Binding Replace}" />
+            <Button Margin="0,0,16,4" Content="Substituir tudo" Command="{Binding ReplaceAllCommand}" />
+            <CheckBox Margin="0,0,12,4" Content="Diferenciar maiúsculas" IsChecked="{Binding MatchCase}" />
+            <TextBlock Classes="suave" VerticalAlignment="Center" Text="{Binding FindResult}" />
+          </WrapPanel>
+        </Border>
+        <ListBox x:Name="BlockList" ItemsSource="{Binding Blocks}" SelectedItems="{Binding Selected}" SelectionMode="Multiple" Padding="0,14">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:BlockItem">
+              <Grid ColumnDefinitions="90,*" ColumnSpacing="14" Opacity="{Binding Opacity}" Background="Transparent">
+                <Border Classes="alca" Background="Transparent" Cursor="SizeNorthSouth" ToolTip.Tip="Arraste para mover">
+                  <TextBlock Classes="suave" FontSize="11" HorizontalAlignment="Right" Margin="0,5,0,0" Text="{Binding Label}" />
+                </Border>
+                <Panel Grid.Column="1">
+                  <Image IsVisible="{Binding IsImage}" Source="{Binding Image}" MaxHeight="260" HorizontalAlignment="Left" Stretch="Uniform" />
+                  <v:MarkupText IsVisible="{Binding ShowText}" Markup="{Binding Markup}" FontFamily="{StaticResource Livro}" FontSize="{Binding FontSize}" />
+                  <TextBox IsVisible="{Binding IsEditing}" Text="{Binding Draft}" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="{StaticResource Livro}" FontSize="{Binding FontSize}" />
+                </Panel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <GridSplitter Grid.Column="2" Background="{DynamicResource Linha}" />
+      <Panel Grid.Column="3" Background="{DynamicResource Mesa}">
+        <v:ReaderView x:Name="Reader" IsVisible="{Binding !ShowOriginal}" />
+        <DockPanel IsVisible="{Binding ShowOriginal}" Margin="12">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <TextBlock Classes="secao" VerticalAlignment="Center" Text="{Binding OriginalLabel}" />
+            <Button Grid.Column="1" Content="Voltar ao leitor" Command="{Binding ViewOriginalCommand}" />
+          </Grid>
+          <ScrollViewer><Image Source="{Binding OriginalPage}" /></ScrollViewer>
+        </DockPanel>
+      </Panel>
+    </Grid>
+    <ContentControl IsVisible="{Binding ShowReview}" Content="{Binding Review}" />
+  </Panel>
+</UserControl>

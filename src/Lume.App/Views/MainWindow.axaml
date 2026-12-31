@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.MainWindow" x:DataType="vm:MainViewModel"
+        Title="Lume" Icon="/Assets/lume.ico" Width="1280" Height="820" MinWidth="1060" MinHeight="660" DragDrop.AllowDrop="True">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" IsVisible="{Binding HasHeader}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1" Height="52" Padding="12,0">
+      <Grid ColumnDefinitions="*,Auto,*">
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" ClipToBounds="True">
+          <Button Classes="plano" Command="{Binding GoHomeCommand}" ToolTip.Tip="Voltar aos livros">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <v:Logo Width="22" Height="22" />
+              <TextBlock Text="Lume" FontFamily="{StaticResource Livro}" FontSize="18" FontWeight="SemiBold" />
+            </StackPanel>
+          </Button>
+          <TextBlock Text="{Binding BookTitle}" Classes="suave" FontStyle="Italic" FontFamily="{StaticResource Livro}" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+          <Button Classes="passo" Classes.atual="{Binding IsImport}" Content="1  Importar" Command="{Binding GoToCommand}" CommandParameter="Import" />
+          <Button Classes="passo" Classes.atual="{Binding IsOrganize}" Content="2  Organizar" Command="{Binding GoToCommand}" CommandParameter="Organize" />
+          <Button Classes="passo" Classes.atual="{Binding IsStyle}" Content="3  Estilo" Command="{Binding GoToCommand}" CommandParameter="Style" />
+          <Button Classes="passo" Classes.atual="{Binding IsExport}" Content="4  Exportar" Command="{Binding GoToCommand}" CommandParameter="Export" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <TextBlock Text="{Binding SavedText}" Classes="suave" FontSize="12" VerticalAlignment="Center" />
+          <Button Classes="plano" Content="Tema" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="Trocar entre claro e escuro" />
+          <Button Classes="primario" Content="{Binding NextLabel}" IsVisible="{Binding HasNext}" Command="{Binding NextCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <ContentControl Content="{Binding Page}" />
+  </DockPanel>
+</Window>

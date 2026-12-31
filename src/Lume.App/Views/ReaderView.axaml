@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Lume.App.ViewModels" xmlns:v="using:Lume.App.Views" x:Class="Lume.App.Views.ReaderView">
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+        <ComboBox x:Name="Device" HorizontalAlignment="Stretch" />
+        <Button Grid.Column="1" x:Name="Smaller" Content="A−" />
+        <Button Grid.Column="2" x:Name="Bigger" Content="A+" />
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+        <ComboBox x:Name="Toc" HorizontalAlignment="Stretch" PlaceholderText="Sumário" />
+        <ComboBox Grid.Column="1" x:Name="Paper" />
+      </Grid>
+    </StackPanel>
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+      <Button x:Name="Previous" Content="‹ Anterior" />
+      <Button Grid.Column="2" x:Name="Next" Content="Próxima ›" />
+    </Grid>
+    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+      <Border x:Name="Screen" BorderBrush="{DynamicResource Linha}" BorderThickness="1" />
+    </Viewbox>
+  </DockPanel>
+</UserControl>

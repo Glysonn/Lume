@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Lume.App/Lume.App.csproj" />
+  <Project Path="src/Lume.Core/Lume.Core.csproj" />
+  <Project Path="tests/Lume.Tests/Lume.Tests.csproj" />
+</Solution>
