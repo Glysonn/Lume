@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+body{margin:0}
+.light{--bg:#ffffff;--side:#f3f3f1;--desk:#e4e4e1;--ink:#1d1d1b;--mute:#62625d;--line:#d8d8d3;--pri:#1e5a48;--onpri:#ffffff;--sel:#e7efec;--paper:#fcfcfa;--paperink:#222220;--del:#a12f22;--add:#1c6b3f}
+.dark{--bg:#1c1d1c;--side:#232423;--desk:#141514;--ink:#e8e8e4;--mute:#a3a39d;--line:#3a3b39;--pri:#8cc7b1;--onpri:#10201a;--sel:#2a3a34;--paper:#fcfcfa;--paperink:#222220;--del:#ee9a8e;--add:#8fd3a8}
+.app{width:1280px;height:800px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;line-height:1.45}
+a{color:var(--pri);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:nowrap;box-sizing:border-box}
+.pri{background:var(--pri);border-color:var(--pri);color:var(--onpri);font-weight:600}
+a.btn{color:var(--ink)}a.pri{color:var(--onpri)}a.btn:hover{text-decoration:none}
+.big{height:40px;font-size:14px}
+.flat{border-color:transparent;background:transparent;padding:0 9px}
+.mute{color:var(--mute)}
+.fld{height:32px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;width:100%;box-sizing:border-box}
+.book{font-family:'Literata',Cambria,Georgia,serif}
+.h{font-size:13px;font-weight:600}
+</style>
+
+<div class="app light">
+<header style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:52px;padding:0 16px;border-bottom:1px solid var(--line);flex:none">
+<div style="display:flex;align-items:baseline;gap:14px"><a href="Inicio.html" class="book" style="display:inline-flex;align-items:center;gap:9px;align-self:center;font-size:18px;font-weight:600;color:var(--ink)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 64 64" style="flex:none"><rect width="64" height="64" rx="14" fill="#1e5a48"/><path d="M18 0h17v48l-8.5-7.5L18 48z" fill="#f6f2e8"/><rect x="41" y="34" width="11" height="11" fill="#e3a63a"/></svg>Lume</a><span class="book mute" style="font-style:italic">O Farol de Santa Rita</span></div>
+<nav aria-label="Passos" style="display:flex;gap:28px;height:52px"><a href="Importar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>1</span>Importar</a><a href="Organizar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid var(--pri);color:var(--ink);font-weight:600"><span>2</span>Organizar</a><a href="Estilo.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>3</span>Estilo</a><a href="Exportar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>4</span>Exportar</a></nav>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:14px"><span class="mute" style="font-size:12px">Salvo</span><a class="btn" href="Organizar.html">Voltar ao texto</a></div>
+</header>
+<main style="flex:1;padding:24px 40px;min-height:0">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:16px"><div><h1 style="font-size:20px;font-weight:600">Sugestões de revisão</h1><p class="mute">7 trechos em dúvida. Nada muda sem você aceitar.</p></div><div style="display:flex;gap:8px"><button class="btn">Mostrar: todas ▾</button><button class="btn pri">Aceitar selecionadas</button></div></div>
+<div class="mute" style="display:grid;grid-template-columns:24px 180px minmax(0,1fr) 230px;gap:16px;padding:0 8px 8px;border-bottom:1px solid var(--line);font-size:12px"><input type="checkbox" aria-label="Selecionar todas" style="width:16px;height:16px;margin:0"><span>Motivo</span><span>Mudança proposta</span><span></span></div>
+<div style="display:grid;grid-template-columns:24px 180px minmax(0,1fr) 230px;gap:16px;align-items:center;padding:14px 8px;border-bottom:1px solid var(--line)"><input type="checkbox" aria-label="Selecionar sugestão" style="width:16px;height:16px;margin:0"><div>Palavra partida<br><a href="#pdf" class="mute">página 14 do PDF</a></div><div class="book" style="font-size:15px;line-height:1.6">“<del style="color:var(--del)">En-tão</del> <ins style="color:var(--add);text-underline-offset:3px">Então</ins> o senhor é o novo faroleiro?”</div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn flat">Manter original</button><button class="btn">Aceitar</button></div></div>
+<div style="display:grid;grid-template-columns:24px 180px minmax(0,1fr) 230px;gap:16px;align-items:center;padding:14px 8px;border-bottom:1px solid var(--line)"><input type="checkbox" aria-label="Selecionar sugestão" style="width:16px;height:16px;margin:0"><div>Fala sem travessão<br><a href="#pdf" class="mute">página 27 do PDF</a></div><div class="book" style="font-size:15px;line-height:1.6"><ins style="color:var(--add);text-underline-offset:3px">— </ins>Ninguém sobe lá à noite<del style="color:var(--del)">,</del><ins style="color:var(--add);text-underline-offset:3px"> —</ins> disse ela.</div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn flat">Manter original</button><button class="btn">Aceitar</button></div></div>
+<div style="display:grid;grid-template-columns:24px 180px minmax(0,1fr) 230px;gap:16px;align-items:center;padding:14px 8px;border-bottom:1px solid var(--line)"><input type="checkbox" aria-label="Selecionar sugestão" style="width:16px;height:16px;margin:0"><div>Erro de leitura<br><a href="#pdf" class="mute">página 41 do PDF</a></div><div class="book" style="font-size:15px;line-height:1.6">A <del style="color:var(--del)">rnaré</del> <ins style="color:var(--add);text-underline-offset:3px">maré</ins> subia depressa.</div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn flat">Manter original</button><button class="btn">Aceitar</button></div></div>
+<div style="display:grid;grid-template-columns:24px 180px minmax(0,1fr) 230px;gap:16px;align-items:center;padding:14px 8px;border-bottom:1px solid var(--line)"><input type="checkbox" aria-label="Selecionar sugestão" style="width:16px;height:16px;margin:0"><div>Nota dentro do parágrafo<br><a href="#pdf" class="mute">página 58 do PDF</a></div><div class="book" style="font-size:15px;line-height:1.6">…a velha légua<del style="color:var(--del)"> (N. do T.: cerca de 6 km)</del><ins style="color:var(--add);text-underline-offset:3px">¹</ins> até a vila.</div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn flat">Manter original</button><button class="btn">Aceitar</button></div></div>
+</main>
+</div>

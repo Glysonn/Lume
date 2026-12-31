@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+body{margin:0}
+.light{--bg:#ffffff;--side:#f3f3f1;--desk:#e4e4e1;--ink:#1d1d1b;--mute:#62625d;--line:#d8d8d3;--pri:#1e5a48;--onpri:#ffffff;--sel:#e7efec;--paper:#fcfcfa;--paperink:#222220;--del:#a12f22;--add:#1c6b3f}
+.dark{--bg:#1c1d1c;--side:#232423;--desk:#141514;--ink:#e8e8e4;--mute:#a3a39d;--line:#3a3b39;--pri:#8cc7b1;--onpri:#10201a;--sel:#2a3a34;--paper:#fcfcfa;--paperink:#222220;--del:#ee9a8e;--add:#8fd3a8}
+.app{width:1280px;height:800px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;line-height:1.45}
+a{color:var(--pri);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:nowrap;box-sizing:border-box}
+.pri{background:var(--pri);border-color:var(--pri);color:var(--onpri);font-weight:600}
+a.btn{color:var(--ink)}a.pri{color:var(--onpri)}a.btn:hover{text-decoration:none}
+.big{height:40px;font-size:14px}
+.flat{border-color:transparent;background:transparent;padding:0 9px}
+.mute{color:var(--mute)}
+.fld{height:32px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;width:100%;box-sizing:border-box}
+.book{font-family:'Literata',Cambria,Georgia,serif}
+.h{font-size:13px;font-weight:600}
+</style>
+
+<div class="app dark">
+<header style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:52px;padding:0 16px;border-bottom:1px solid var(--line);flex:none">
+<div style="display:flex;align-items:baseline;gap:14px"><a href="Inicio.html" class="book" style="display:inline-flex;align-items:center;gap:9px;align-self:center;font-size:18px;font-weight:600;color:var(--ink)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 64 64" style="flex:none"><rect width="64" height="64" rx="14" fill="#1e5a48"/><path d="M18 0h17v48l-8.5-7.5L18 48z" fill="#f6f2e8"/><rect x="41" y="34" width="11" height="11" fill="#e3a63a"/></svg>Lume</a><span class="book mute" style="font-style:italic">O Farol de Santa Rita</span></div>
+<nav aria-label="Passos" style="display:flex;gap:28px;height:52px"><a href="Importar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>1</span>Importar</a><a href="Organizar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid var(--pri);color:var(--ink);font-weight:600"><span>2</span>Organizar</a><a href="Estilo.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>3</span>Estilo</a><a href="Exportar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>4</span>Exportar</a></nav>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:14px"><span class="mute" style="font-size:12px">Salvo</span><a class="btn pri" href="Estilo.html">Continuar</a></div>
+</header>
+<main style="flex:1;display:flex;min-height:0">
+<aside style="width:220px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 8px">
+<div style="display:flex;gap:18px;padding:0 10px 10px"><button class="h" style="border:0;background:none;padding:0">Capítulos</button><button class="mute" style="border:0;background:none;padding:0;color:var(--mute)">Páginas</button></div>
+<div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:4px;background:var(--sel)"><span>A chegada</span><span class="mute">3</span></div><div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:4px;background:transparent"><span>A lanterna</span><span class="mute">41</span></div><div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:4px;background:transparent"><span>Maré alta</span><span class="mute">88</span></div><div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:4px;background:transparent"><span>O bilhete</span><span class="mute">126</span></div><div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:4px;background:transparent"><span>Neblina</span><span class="mute">179</span></div>
+<button class="btn flat" style="justify-content:flex-start;margin-top:6px;color:var(--pri)">Novo capítulo</button>
+<a href="Revisao.html" style="margin-top:auto;padding:10px;border-top:1px solid var(--line)">7 sugestões de revisão</a></aside>
+<section style="flex:1;min-width:0;display:flex;flex-direction:column">
+<div role="toolbar" aria-label="Edição" style="display:flex;align-items:center;gap:2px;height:44px;padding:0 10px;border-bottom:1px solid var(--line);flex:none">
+<button class="btn flat" aria-label="Desfazer" title="Desfazer" style="font-size:16px">↶</button><button class="btn flat" aria-label="Refazer" title="Refazer" style="font-size:16px">↷</button><button class="btn" style="margin:0 6px">Parágrafo ▾</button><button class="btn flat" aria-label="Negrito" style="font-weight:700">N</button><button class="btn flat" aria-label="Itálico" style="font-style:italic">I</button>
+<span style="width:1px;height:18px;background:var(--line);margin:0 6px"></span>
+<button class="btn flat">Juntar</button><button class="btn flat">Dividir</button><button class="btn flat">Duplicar</button><button class="btn flat">Apagar</button>
+<button class="btn flat" style="margin-left:auto">Ver no PDF</button><button class="btn flat">Localizar</button></div>
+<div style="padding:22px 0;display:flex;flex-direction:column">
+<div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:9px 20px 9px 12px;background:transparent"><span class="mute" style="font-size:11px;text-align:right;padding-top:5px">Título</span><div class="book" style="font-size:15px;line-height:1.65;font-size:24px">A chegada</div></div>
+<div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:9px 20px 9px 12px;background:transparent"><span class="mute" style="font-size:11px;text-align:right;padding-top:5px">Parágrafo</span><div class="book" style="font-size:15px;line-height:1.65;">O barco encostou no cais quando a tarde já se apagava. Antônio desceu com uma mala pequena e um guarda-chuva que não lhe serviria de nada.</div></div>
+<div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:9px 20px 9px 12px;background:var(--sel)"><span class="mute" style="font-size:11px;text-align:right;padding-top:5px">Parágrafo</span><div class="book" style="font-size:15px;line-height:1.65;">— Então o senhor é o novo faroleiro? — perguntou a menina, sem tirar os olhos do mar.</div></div>
+<div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:9px 20px 9px 12px;background:transparent"><span class="mute" style="font-size:11px;text-align:right;padding-top:5px">Parágrafo</span><div class="book" style="font-size:15px;line-height:1.65;">Ele confirmou com a cabeça. A chave do farol pesava no bolso como se tivesse vindo de outro século.<sup>1</sup></div></div>
+<div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:9px 20px 9px 12px;background:transparent"><span class="mute" style="font-size:11px;text-align:right;padding-top:5px">Separador</span><div class="book" style="font-size:15px;line-height:1.65;"><div style="text-align:center">* * *</div></div></div>
+<div style="display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:9px 20px 9px 12px;background:transparent"><span class="mute" style="font-size:11px;text-align:right;padding-top:5px">Nota</span><div class="book" style="font-size:15px;line-height:1.65;font-size:13px;color:var(--mute)">1. Nota do tradutor: no original, a expressão tem sentido de “herança”.</div></div>
+<button class="btn flat" style="align-self:flex-start;margin:10px 0 0 117px;color:var(--pri)">Adicionar bloco</button>
+</div></section>
+<aside style="width:330px;flex:none;background:var(--desk);border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px">
+<div style="display:flex;gap:6px;width:100%"><button class="btn" style="flex:1">Kindle Paperwhite ▾</button><button class="btn" aria-label="Diminuir letra">A−</button><button class="btn" aria-label="Aumentar letra">A+</button></div>
+<div class="book" style="flex:none;width:272px;height:420px;box-sizing:border-box;background:var(--paper);color:var(--paperink);border:1px solid var(--line);padding:24px 22px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.14);font-size:13px;line-height:1.6;text-align:justify;hyphens:auto">
+<p style="text-align:center;font-size:17px;margin-bottom:18px">A chegada</p><p>O barco encostou no cais quando a tarde já se apagava. Antônio desceu com uma mala pequena e um guarda-chuva que não lhe serviria de nada.</p><p style="text-indent:1.4em">— Então o senhor é o novo faroleiro? — perguntou a menina, sem tirar os olhos do mar.</p><p style="text-indent:1.4em">Ele confirmou com a cabeça. A chave do farol pesava no bolso como se tivesse vindo de outro século.<sup>1</sup></p></div>
+<div style="display:flex;justify-content:space-between;align-items:center;width:272px"><button class="btn flat" aria-label="Página anterior">‹</button><span class="mute">3 de 214</span><button class="btn flat" aria-label="Próxima página">›</button></div>
+<div style="display:flex;margin-top:auto"><button class="btn" style="border-radius:4px 0 0 4px;background:var(--sel)">Claro</button><button class="btn" style="border-radius:0;border-left:0">Sépia</button><button class="btn" style="border-radius:0 4px 4px 0;border-left:0">Escuro</button></div></aside></main>
+</div>

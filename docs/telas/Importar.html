@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+body{margin:0}
+.light{--bg:#ffffff;--side:#f3f3f1;--desk:#e4e4e1;--ink:#1d1d1b;--mute:#62625d;--line:#d8d8d3;--pri:#1e5a48;--onpri:#ffffff;--sel:#e7efec;--paper:#fcfcfa;--paperink:#222220;--del:#a12f22;--add:#1c6b3f}
+.dark{--bg:#1c1d1c;--side:#232423;--desk:#141514;--ink:#e8e8e4;--mute:#a3a39d;--line:#3a3b39;--pri:#8cc7b1;--onpri:#10201a;--sel:#2a3a34;--paper:#fcfcfa;--paperink:#222220;--del:#ee9a8e;--add:#8fd3a8}
+.app{width:1280px;height:800px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;line-height:1.45}
+a{color:var(--pri);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:nowrap;box-sizing:border-box}
+.pri{background:var(--pri);border-color:var(--pri);color:var(--onpri);font-weight:600}
+a.btn{color:var(--ink)}a.pri{color:var(--onpri)}a.btn:hover{text-decoration:none}
+.big{height:40px;font-size:14px}
+.flat{border-color:transparent;background:transparent;padding:0 9px}
+.mute{color:var(--mute)}
+.fld{height:32px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;width:100%;box-sizing:border-box}
+.book{font-family:'Literata',Cambria,Georgia,serif}
+.h{font-size:13px;font-weight:600}
+</style>
+
+<div class="app light">
+<header style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:52px;padding:0 16px;border-bottom:1px solid var(--line);flex:none">
+<div style="display:flex;align-items:baseline;gap:14px"><a href="Inicio.html" class="book" style="display:inline-flex;align-items:center;gap:9px;align-self:center;font-size:18px;font-weight:600;color:var(--ink)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 64 64" style="flex:none"><rect width="64" height="64" rx="14" fill="#1e5a48"/><path d="M18 0h17v48l-8.5-7.5L18 48z" fill="#f6f2e8"/><rect x="41" y="34" width="11" height="11" fill="#e3a63a"/></svg>Lume</a><span class="book mute" style="font-style:italic">O Farol de Santa Rita</span></div>
+<nav aria-label="Passos" style="display:flex;gap:28px;height:52px"><a href="Importar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid var(--pri);color:var(--ink);font-weight:600"><span>1</span>Importar</a><a href="Organizar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>2</span>Organizar</a><a href="Estilo.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>3</span>Estilo</a><a href="Exportar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>4</span>Exportar</a></nav>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:14px"><span class="mute" style="font-size:12px">Salvo</span></div>
+</header>
+<main style="flex:1;display:flex;justify-content:center;background:var(--side);padding-top:90px">
+<section style="width:560px;height:430px;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:28px 32px;display:flex;flex-direction:column;gap:16px">
+<div><h1 style="font-size:18px;font-weight:600">Convertendo o PDF</h1><p class="mute">o-farol-de-santa-rita.pdf</p></div>
+<div><div role="img" aria-label="Progresso: 58 por cento" style="height:4px;background:var(--line)"><div style="width:58%;height:4px;background:var(--pri)"></div></div><p class="mute" style="margin-top:6px">Página 144 de 248</p></div>
+<div><div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink)"><span style="font-weight:400">Ler o texto e as fontes</span><span class="mute">feito</span></div><div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink)"><span style="font-weight:400">Tirar cabeçalhos, rodapés e números de página</span><span class="mute">feito</span></div><div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink)"><span style="font-weight:600">Juntar parágrafos e palavras partidas</span><span class="mute">em andamento</span></div><div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--mute)"><span style="font-weight:400">Encontrar capítulos e notas</span><span class="mute">aguardando</span></div><div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--mute)"><span style="font-weight:400">Conferir se nenhum texto se perdeu</span><span class="mute">aguardando</span></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto"><span class="mute">O PDF original não é alterado.</span><div style="display:flex;gap:8px"><a class="btn" href="Inicio.html">Cancelar</a><a class="btn pri" href="Organizar.html">Abrir o livro</a></div></div>
+</section></main>
+</div>

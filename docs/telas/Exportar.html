@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+body{margin:0}
+.light{--bg:#ffffff;--side:#f3f3f1;--desk:#e4e4e1;--ink:#1d1d1b;--mute:#62625d;--line:#d8d8d3;--pri:#1e5a48;--onpri:#ffffff;--sel:#e7efec;--paper:#fcfcfa;--paperink:#222220;--del:#a12f22;--add:#1c6b3f}
+.dark{--bg:#1c1d1c;--side:#232423;--desk:#141514;--ink:#e8e8e4;--mute:#a3a39d;--line:#3a3b39;--pri:#8cc7b1;--onpri:#10201a;--sel:#2a3a34;--paper:#fcfcfa;--paperink:#222220;--del:#ee9a8e;--add:#8fd3a8}
+.app{width:1280px;height:800px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;line-height:1.45}
+a{color:var(--pri);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:nowrap;box-sizing:border-box}
+.pri{background:var(--pri);border-color:var(--pri);color:var(--onpri);font-weight:600}
+a.btn{color:var(--ink)}a.pri{color:var(--onpri)}a.btn:hover{text-decoration:none}
+.big{height:40px;font-size:14px}
+.flat{border-color:transparent;background:transparent;padding:0 9px}
+.mute{color:var(--mute)}
+.fld{height:32px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;width:100%;box-sizing:border-box}
+.book{font-family:'Literata',Cambria,Georgia,serif}
+.h{font-size:13px;font-weight:600}
+</style>
+
+<div class="app light">
+<header style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:52px;padding:0 16px;border-bottom:1px solid var(--line);flex:none">
+<div style="display:flex;align-items:baseline;gap:14px"><a href="Inicio.html" class="book" style="display:inline-flex;align-items:center;gap:9px;align-self:center;font-size:18px;font-weight:600;color:var(--ink)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 64 64" style="flex:none"><rect width="64" height="64" rx="14" fill="#1e5a48"/><path d="M18 0h17v48l-8.5-7.5L18 48z" fill="#f6f2e8"/><rect x="41" y="34" width="11" height="11" fill="#e3a63a"/></svg>Lume</a><span class="book mute" style="font-style:italic">O Farol de Santa Rita</span></div>
+<nav aria-label="Passos" style="display:flex;gap:28px;height:52px"><a href="Importar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>1</span>Importar</a><a href="Organizar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>2</span>Organizar</a><a href="Estilo.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid transparent;color:var(--mute);font-weight:400"><span>3</span>Estilo</a><a href="Exportar.html" style="display:flex;align-items:center;gap:7px;box-sizing:border-box;border-top:2px solid transparent;border-bottom:2px solid var(--pri);color:var(--ink);font-weight:600"><span>4</span>Exportar</a></nav>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:14px"><span class="mute" style="font-size:12px">Salvo</span></div>
+</header>
+<main style="flex:1;display:flex;justify-content:center;align-items:flex-start;gap:56px;padding-top:72px">
+<div class="book" style="width:240px;height:360px;flex:none;border-radius:2px;background:#29405c;color:#f4f1ea;box-sizing:border-box;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.3)"><div style="height:100%;box-sizing:border-box;border:1px solid rgba(244,241,234,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:27px;text-align:center;padding:4px;overflow:hidden"><div style="font-size:27px;line-height:1.25">O Farol de Santa Rita</div><div style="width:24px;height:1px;background:#f4f1ea"></div><div style="font-size:16px;font-style:italic">Helena Duarte</div></div></div>
+<section style="width:520px">
+<h1 class="book" style="font-size:30px;font-weight:400">O Farol de Santa Rita</h1><p class="mute" style="margin:2px 0 20px">Helena Duarte</p>
+<div style="border-top:1px solid var(--line)">
+<div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)"><span class="mute">Arquivo</span><div>EPUB · 1,8 MB · 5 capítulos</div></div>
+<div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)"><span class="mute">Conferência</span><div><strong>Nenhum erro encontrado.</strong><br><span class="mute">Capa e sumário no lugar. Todo o texto do PDF está no livro.</span></div></div>
+<div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)"><span class="mute">Pasta</span><div>Documentos › Livros</div></div></div>
+<div style="display:flex;gap:8px;margin-top:24px"><button class="btn pri big">Salvar como…</button><button class="btn big">Abrir pasta</button><button class="btn big">Enviar ao Kindle</button></div>
+<p class="mute" style="margin-top:12px">“Enviar ao Kindle” abre a página da Amazon no navegador e explica o que fazer.</p></section></main>
+</div>
