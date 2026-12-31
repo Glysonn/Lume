@@ -17,5 +17,5 @@ e `Lume.Tests` (xUnit).
 Antes da fase 1: conferir versões e licenças de Avalonia, `Avalonia.Controls.WebView`,
 PdfPig e PDFtoImage.
 
-Antes da fase 5: avisar sobre o custo de minutos do GitHub Actions em repositório privado
+Antes da fase 5: avisar sobre o custo de minutos do GitHub Actions
 e sobre os alertas de segurança de app sem assinatura.

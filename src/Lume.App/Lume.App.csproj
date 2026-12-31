@@ -6,6 +6,24 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
+  <!-- só na versão publicada: menor no disco e abre mais rápido, sem mudar o que o app faz -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != '' and '$(Configuration)' == 'Release'">
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishTrimmed>true</PublishTrimmed>
+    <!-- "partial" só corta as bibliotecas que se declaram preparadas para isso -->
+    <TrimMode>partial</TrimMode>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <DebuggerSupport>false</DebuggerSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+  </PropertyGroup>
+  <!-- os .pdb das bibliotecas nativas passam de 100 MB; eles e as ferramentas do .NET abaixo só servem para depurar -->
+  <Target Name="TirarSimbolos" AfterTargets="Publish">
+    <ItemGroup><Simbolos Include="$(PublishDir)**/*.pdb" />
+      <!-- diagnóstico e depuração do .NET: o app não usa para funcionar -->
+      <Simbolos Include="$(PublishDir)createdump.exe;$(PublishDir)mscordaccore*.dll;$(PublishDir)mscordbi.dll;$(PublishDir)Microsoft.DiaSymReader.Native.*.dll;$(PublishDir)clretwrc.dll" /></ItemGroup>
+    <Delete Files="@(Simbolos)" />
+  </Target>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />

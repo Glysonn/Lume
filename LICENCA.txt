@@ -1,0 +1,50 @@
+﻿LICENÇA DE USO DO LUME
+
+Copyright (c) 2026 Glysonn. Todos os direitos reservados.
+
+O Lume é licenciado, não vendido. Ao instalar ou usar o programa, você concorda com os termos
+abaixo. Se não concordar, não instale.
+
+1. O que você pode fazer
+Instalar e usar o Lume nos seus computadores, para fins pessoais ou de trabalho, e guardar
+uma cópia do instalador para uso próprio. Os livros e arquivos que você criar com o Lume são
+seus: esta licença não dá ao autor nenhum direito sobre eles.
+
+2. O que você não pode fazer
+Sem autorização por escrito do autor, você não pode: vender, alugar ou sublicenciar o Lume;
+redistribuir o programa ou o instalador; modificar o programa ou criar obras derivadas dele;
+fazer engenharia reversa ou descompilar, a não ser nos casos em que a lei permitir mesmo com
+esta proibição; remover avisos de autoria; usar o nome ou o logo do Lume como se fossem seus.
+
+3. Seus arquivos
+Converta, edite e envie apenas conteúdo que você tem o direito de usar. O Lume não remove
+proteção contra cópia (DRM) nem quebra senhas. Você é responsável pelos arquivos que processa.
+Guarde cópia dos seus arquivos importantes.
+
+4. Privacidade
+O Lume funciona no seu computador e não coleta dados nem faz telemetria. Ele só usa a internet
+quando você pede o envio de um livro ao Kindle, pelo seu próprio e-mail; nesse caso valem os
+termos do seu provedor de e-mail e da Amazon.
+
+5. Componentes de terceiros
+O Lume usa bibliotecas de outros autores, cada uma sob a própria licença. Os avisos estão na
+pasta "licencas", dentro da pasta onde o programa foi instalado. Esta licença não limita os
+direitos que aquelas licenças dão a você sobre as respectivas bibliotecas.
+Kindle e Amazon são marcas da Amazon; Gmail é marca do Google. O Lume não tem vínculo com
+essas empresas.
+
+6. Sem garantia
+O programa é fornecido "como está", sem garantia de qualquer tipo, incluindo a de que
+funcionará sem erros ou de que a conversão será fiel ao original. Confira o resultado.
+
+7. Limite de responsabilidade
+Até onde a lei permitir, o autor não responde por perda de dados, lucros cessantes ou outros
+danos decorrentes do uso ou da impossibilidade de usar o programa. Nada aqui exclui direitos
+que a legislação de defesa do consumidor garanta a você.
+
+8. Fim da licença
+A licença termina se você descumprir estes termos. Nesse caso, desinstale o programa e apague
+as cópias do instalador.
+
+9. Lei aplicável
+Valem as leis do Brasil.

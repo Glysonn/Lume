@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Lume.Core.Projects;
@@ -34,9 +35,11 @@ public sealed partial class ComfortViewModel(ProjectStore store) : ObservableObj
         OnPropertyChanged(string.Empty);
     }
 
-    private void Set(Action change)
+    private void Set(Action change, [CallerMemberName] string name = "")
     {
         change();
+        // avisa a tela, para o número ao lado do controle mudar na hora
+        OnPropertyChanged(name);
         Save();
     }
 

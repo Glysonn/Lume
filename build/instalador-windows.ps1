@@ -1,6 +1,6 @@
 ﻿# Gera o instalador do Windows em dist\instalador (não precisa do GitHub Actions).
 # Uso: powershell -ExecutionPolicy Bypass -File build\instalador-windows.ps1 -Versao 0.2.0
-param([string]$Versao = "0.2.0")
+param([string]$Versao = "0.3.0")
 $ErrorActionPreference = "Stop"
 $raiz = Split-Path $PSScriptRoot -Parent
 $publicado = Join-Path $raiz "dist\app"
@@ -23,6 +23,20 @@ if (Test-Path $saida) { Remove-Item -Recurse -Force $saida }
 # leva o .NET junto: quem instala não precisa instalar mais nada
 dotnet publish (Join-Path $raiz "src\Lume.App") -c Release -r win-x64 --self-contained -o $publicado -p:Version=$Versao -p:DebugType=none
 if ($LASTEXITCODE -ne 0) { throw "A compilação falhou." }
+
+# licença do Lume e avisos das bibliotecas vão junto com o programa
+$licencas = Join-Path $publicado "licencas"
+New-Item -ItemType Directory -Force $licencas | Out-Null
+Copy-Item (Join-Path $raiz "LICENCA.txt") $publicado
+Copy-Item (Join-Path $PSScriptRoot "licencas\*") $licencas
+$nuget = Join-Path $env:USERPROFILE ".nuget\packages"
+foreach ($pacote in "skiasharp.nativeassets.win32\4.159.0", "harfbuzzsharp.nativeassets.win32\8.3.1.3", "communitytoolkit.mvvm\8.4.2", "avalonia.angle.windows.natives\2.1.27548.20260419") {
+    Get-ChildItem (Join-Path $nuget $pacote) -File | Where-Object Name -match "licen|notice" | ForEach-Object {
+        Copy-Item $_.FullName (Join-Path $licencas "$(Split-Path (Split-Path $pacote) -Leaf)-$($_.BaseName).txt")
+    }
+}
+$dotnet = Split-Path (Get-Command dotnet).Source
+foreach ($nome in "LICENSE.txt", "ThirdPartyNotices.txt") { Copy-Item (Join-Path $dotnet $nome) (Join-Path $licencas "dotnet-$nome") }
 
 # logo no canto das telas do assistente
 Add-Type -AssemblyName System.Drawing

@@ -28,6 +28,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
 SetupIconFile=..\assets\logo\lume.ico
+LicenseFile=..\LICENCA.txt
 WizardSmallImageFile=..\dist\logo-instalador.bmp
 UninstallDisplayIcon={app}\Lume.exe
 UninstallDisplayName={#Nome}

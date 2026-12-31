@@ -2,47 +2,23 @@
 
 # Lume
 
-Aplicativo de desktop para macOS e Windows que converte PDF em EPUB, permite ler e
-editar o livro por blocos e salva o resultado onde você escolher. Funciona sem
-internet e nenhum arquivo sai do computador.
+Converta PDF em EPUB, edite o livro, leia com conforto e mande para o Kindle. Tudo no seu
+computador, sem conta, sem anúncios e sem telemetria.
 
-## Situação
+## Baixar e instalar (Windows 10 e 11)
 
-Primeira versão das fases 1 a 4, testada no **Windows** com PDFs de teste.
-Há instalador para Windows (fase 5). O do Mac ficou para depois e o app ainda não foi testado nele.
+1. Abra a página da [versão mais recente](https://github.com/Glysonn/Lume/releases/latest).
+2. Baixe o arquivo `Lume-Setup-<versão>.exe` (cerca de 27 MB).
+3. Execute e siga o assistente. Não precisa instalar mais nada.
 
-## Instalar no Windows
+Como o instalador não é assinado, o Windows pode mostrar "O Windows protegeu o computador":
+clique em **Mais informações → Executar assim mesmo**. No Windows 10, o leitor precisa do
+[WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) (o Windows 11 já traz).
 
-Gere o instalador no seu computador (não usa o GitHub Actions):
+Para remover: Configurações → Aplicativos → Lume. O desinstalador pergunta se apaga também os
+seus dados (`%LOCALAPPDATA%\Lume`); o padrão é manter.
 
-```
-powershell -ExecutionPolicy Bypass -File build\instalador-windows.ps1
-```
-
-O arquivo sai em `dist\instalador\Lume-Setup-<versão>.exe`. É um assistente comum do Windows
-(feito com [Inno Setup](https://jrsoftware.org/isinfo.php), que o script baixa para dentro de `dist\`):
-escolhe a pasta, cria atalhos e leva o .NET junto. Para remover: Configurações → Aplicativos → Lume.
-Ao desinstalar, ele pergunta se apaga também os seus dados (`%LOCALAPPDATA%\Lume`); o padrão é manter.
-
-Como o instalador não é assinado, em outro computador o Windows pode mostrar "O Windows protegeu o
-computador": clique em Mais informações → Executar assim mesmo.
-
-## Rodar
-
-Precisa do [SDK do .NET 10](https://dotnet.microsoft.com/download). No Windows 10,
-o leitor também precisa do WebView2 (o Windows 11 já traz).
-
-```
-git clone https://github.com/Glysonn/Lume.git
-cd Lume
-dotnet run --project src/Lume.App
-```
-
-Testes:
-
-```
-dotnet test
-```
+Ainda não há versão para Mac.
 
 ## Usar
 
@@ -86,22 +62,41 @@ Para testar sem tocar nos seus livros, aponte a variável `LUME_DADOS` para outr
   (o app avisa na hora de salvar).
 - DRM não é removido.
 
-## Estrutura
+## Compilar a partir do código
+
+Precisa do [SDK do .NET 10](https://dotnet.microsoft.com/download).
+
+```
+git clone https://github.com/Glysonn/Lume.git
+cd Lume
+dotnet run --project src/Lume.App
+dotnet test
+```
+
+Para gerar o instalador (o script baixa o [Inno Setup](https://jrsoftware.org/isinfo.php) para
+dentro de `dist\`):
+
+```
+powershell -ExecutionPolicy Bypass -File build\instalador-windows.ps1
+```
 
 | Pasta | Conteúdo |
 |---|---|
 | `src/Lume.Core` | Conversão, EPUB, edição e projetos, sem interface |
 | `src/Lume.App` | Interface em Avalonia (MVVM) |
-| `tests/Lume.Tests` | Testes (xUnit) |
+| `tests/Lume.Tests` | Testes (xUnit), só com PDFs sintéticos |
+| `build` | Instalador e avisos de terceiros |
 
 Pacotes: Avalonia, Avalonia.Controls.WebView, CommunityToolkit.Mvvm, PDFtoImage (MIT) e
-PdfPig (Apache-2.0). O instalador é feito com Inno Setup.
-
-## Documentos
-
-[Requisitos](docs/requisitos.md) · [Plano](docs/plano.md) · [Design](docs/design.md) · [Telas](docs/telas/)
+PdfPig (Apache-2.0). Documentos: [Requisitos](docs/requisitos.md) · [Plano](docs/plano.md) ·
+[Design](docs/design.md) · [Telas](docs/telas/)
 
 ## Privacidade
 
 O Lume não usa a internet, a não ser quando você pede o envio ao Kindle.
-Repositório privado. PDFs, EPUBs e capas de livros nunca entram no Git.
+
+## Licença
+
+Grátis para usar, nos termos de [LICENCA.txt](LICENCA.txt); redistribuir, vender e modificar
+exigem autorização. As bibliotecas de terceiros mantêm as próprias licenças (`build/licencas`).
+Nunca envie PDFs, EPUBs ou capas de livros para este repositório.
