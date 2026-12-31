@@ -1,0 +1,19 @@
+# Livros e capas nunca entram no Git
+*.[pP][dD][fF]
+*.[eE][pP][uU][bB]
+*.lume
+livros/
+capas/
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+
+# Editores e sistema
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
